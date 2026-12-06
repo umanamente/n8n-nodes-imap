@@ -1,3 +1,9 @@
+## [3.0.6](https://github.com/umanamente/n8n-nodes-imap/compare/v3.0.5...v3.0.6) (2026-12-06)
+
+### Bug Fixes
+
+* **deps:** update cross-spawn and undici security patches ([#155](https://github.com/umanamente/n8n-nodes-imap/issues/155)) ([35840c8](https://github.com/umanamente/n8n-nodes-imap/commit/35840c81a4a5349c989cc418fc2e09a9cf8b0be6))
+
 ## [3.0.5](https://github.com/umanamente/n8n-nodes-imap/compare/v3.0.4...v3.0.5) (2026-11-13)
 
 ### Bug Fixes
