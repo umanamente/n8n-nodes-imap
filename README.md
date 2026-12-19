@@ -1,104 +1,167 @@
 # <img src="nodes/Imap/node-imap-icon.svg"  height="40"> <img src="https://gist.githubusercontent.com/umanamente/3aec0274e0d5f029ab76a16627825c67/raw/n8n-nodes-imap-coverage-badge.svg" align="right"> n8n-nodes-imap
 
-Use IMAP in self-hosted [n8n](https://n8n.io/) to find, download, organize and store email. Connect an existing account to a workflow and choose a mailbox or email operation.
+Connect your email account to [n8n](https://n8n.io/) using IMAP. You can read messages, download attachments, organize folders, create drafts and copy email between accounts.
 
-[Getting started](docs/users/getting-started.md) · [Operations](#operations) · [Common workflows](#common-workflows) · [Troubleshooting](#troubleshooting--debug) · [Documentation](docs/README.md)
+[Getting started](docs/users/getting-started.md) · [Documentation](docs/users/README.md) · [Common workflows](docs/users/common-workflows/README.md) · [Troubleshooting](docs/users/troubleshooting.md)
 
 ## Features
 
-- Search mail by date, flags, addresses or content. Fetch only the parts you need.
-- Download individual attachments or archive complete messages as EML files.
-- Organize mail with folders, flags and keywords. Preserve the original receipt time when copying between accounts.
+- Find messages by sender, recipient, subject, body text, date or flags.
+- Read plain text, HTML and message headers.
+- Download selected attachments or all attachments at once.
+- Save complete messages as EML files, including attachments.
+- Restore messages from EML files.
+- Copy or move messages between folders.
+- Copy messages between accounts while keeping the original delivery time and selected flags.
+- Set or clear standard flags and custom labels.
+- Create drafts.
+- Create and rename folders.
+- Check message counts and storage space.
 
 ## Installation
 
-In a self-hosted n8n instance, open **Instance settings → Community nodes → Install**. Enter `n8n-nodes-imap` for the stable version. To try the beta channel, check the version tagged `beta` on npm before installing `n8n-nodes-imap@beta`. It can be older than the stable release.
+To install the latest stable version in self-hosted n8n, open **Instance settings → Community nodes → Install**. Enter the package name below.
 
-[Installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) · [npm package](https://www.npmjs.com/package/n8n-nodes-imap) · [Browse the project on GitHub](https://github.com/umanamente/n8n-nodes-imap#operations)
+```text
+n8n-nodes-imap
+```
+
+Review the notice and select **Install**.
+
+[Installation guide](https://docs.n8n.io/integrations/community-nodes/installation-and-management/gui-installation/) · [Package on npm](https://www.npmjs.com/package/n8n-nodes-imap)
 
 ## n8n Cloud compatibility
 
-This package is available for self-hosted n8n. It uses `imapflow`, `mailparser` and `nodemailer`. The current [n8n verification guidelines](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines/) exclude external dependencies, so the package is ineligible for verified use on n8n Cloud.
+Unfortunately, this node isn't available on n8n Cloud yet.
 
-## Credentials
+It uses three external libraries (`imapflow`, `mailparser` and `nodemailer`). The current [n8n rules for verifying community nodes](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines/) don't allow external libraries.
 
-Use IMAP credentials with a username and password, or reuse credentials from the built-in [n8n IMAP Trigger](https://docs.n8n.io/integrations/builtin/credentials/imap/). OAuth2 is currently unsupported. Follow [Getting started](docs/users/getting-started.md) to configure the connection and inspect one message.
+You can use this node if you host n8n yourself, including in Docker. We'd be happy to support n8n Cloud if the rules change.
+
+<a name="credentials"></a>
+
+## Connect your email account
+
+You'll need a few details from your email provider.
+
+- Your username, usually your email address
+- Your password or an app password
+- The address of your IMAP server
+- The port and encryption settings
+
+If you already use the built-in **Email Trigger (IMAP)** node, you can reuse its [IMAP credentials](https://docs.n8n.io/integrations/builtin/credentials/imap/).
+
+This node uses a username and password. It doesn't support OAuth2 yet.
+
+[Set up your connection](docs/users/getting-started.md)
 
 ## Operations
 
-Select **Resource** and then **Operation**. Each name below opens its settings, example and output fields.
+Choose a **Resource** in the IMAP node, then select an **Operation**.
+
+- **Mailbox** lets you work with folders.
+- **Email** lets you work with messages.
+
+Click an operation name to see its settings, examples and results.
 
 ### Mailbox
 
 | Operation | Description |
 | --- | --- |
-| [Get Many](docs/users/operations/mailbox/get-many/README.md) | List mailbox paths and optionally request status fields. |
-| [Get Quota](docs/users/operations/mailbox/get-quota/README.md) | Check storage usage and limits when the server supports quotas. |
-| [Get Status](docs/users/operations/mailbox/get-status/README.md) | Get counts and UID information for one mailbox. |
-| [Create](docs/users/operations/mailbox/create/README.md) | Create a top-level mailbox or a subfolder. |
-| [Rename](docs/users/operations/mailbox/rename/README.md) | Change the name of an existing mailbox. |
+| [Get Many](docs/users/operations/mailbox/get-many/README.md) | List folders. You can also get message counts and other details for each folder. |
+| [Get Quota](docs/users/operations/mailbox/get-quota/README.md) | Check how much space you've used and how much you have in total, if your server supports quotas. |
+| [Get Status](docs/users/operations/mailbox/get-status/README.md) | See how many messages a folder contains and how many are unread. |
+| [Create](docs/users/operations/mailbox/create/README.md) | Create a folder or subfolder. |
+| [Rename](docs/users/operations/mailbox/rename/README.md) | Rename a folder. |
 
-Mailbox deletion is disabled to prevent accidental data loss.
+> [!NOTE]
+> To help prevent accidental loss of email, this node doesn't let you delete folders.
 
 ### Email
 
 | Operation | Description |
 | --- | --- |
-| [Get Many](docs/users/operations/email/get-many/README.md) | Find messages by date, flags or search terms and choose which parts to retrieve. |
-| [Download as EML](docs/users/operations/email/download-as-eml/README.md) | Download a complete message as binary EML or RFC822 text, optionally with its internal date and flags. |
-| [Download Attachment](docs/users/operations/email/download-attachment/README.md) | Retrieve selected MIME parts or all attachments as binary files. |
-| [Delete](docs/users/operations/email/delete/README.md) | Permanently delete messages by UID. |
-| [Move](docs/users/operations/email/move/README.md) | Move messages to another mailbox in the same account. |
-| [Copy](docs/users/operations/email/copy/README.md) | Copy messages to another mailbox in the same account. |
-| [Set Flags](docs/users/operations/email/set-flags/README.md) | Add or remove system flags and custom keywords on existing messages. |
-| [Create Draft](docs/users/operations/email/create-draft/README.md) *(Legacy)* | Compose a draft from individual fields or RFC822 text. Always sets `\Draft`. |
-| [Append Email](docs/users/operations/email/append-email/README.md) *(Recommended for imports)* | Store an EML file or RFC822 message with control over the internal date, draft status, flags and keywords. |
+| [Get Many](docs/users/operations/email/get-many/README.md) | Find messages in a folder. Choose your search filters, how many messages to return and which details to include. |
+| [Download as EML](docs/users/operations/email/download-as-eml/README.md) | Download a complete message with its attachments as an EML file or RFC822 text. You can also get the original delivery time and flags. |
+| [Download Attachment](docs/users/operations/email/download-attachment/README.md) | Download selected attachments or all attachments from a message. You can include embedded images. |
+| [Delete](docs/users/operations/email/delete/README.md) | Permanently delete one or more messages. |
+| [Move](docs/users/operations/email/move/README.md) | Move messages to another folder in the same account. |
+| [Copy](docs/users/operations/email/copy/README.md) | Copy messages to another folder in the same account. |
+| [Set Flags](docs/users/operations/email/set-flags/README.md) | Set or clear flags. You can mark messages as read or important, or add your own labels. |
+| [Create Draft](docs/users/operations/email/create-draft/README.md) *(Legacy)* | Create a draft by entering the sender, recipient, subject and message text, or use a complete message in RFC822 format (see [n8n-nodes-eml](https://github.com/umanamente/n8n-nodes-eml)). |
+| [Append Email](docs/users/operations/email/append-email/README.md) | Add a message to a folder from an EML file or RFC822 text (see [n8n-nodes-eml](https://github.com/umanamente/n8n-nodes-eml)). You can set the date the server stores with the message, choose flags and custom labels, and save it as a draft. |
 
-**Create Draft** remains available for composing simple drafts from fields. Use **Append Email** for prepared messages, including drafts with attachments. Both operations store messages without sending them.
+<a name="message-input-and-date"></a>
+<a name="flags-and-keywords"></a>
+
+### What's the difference between Create Draft and Append Email?
+
+**Create Draft (Legacy)** lets you write a simple message directly in the node. It always saves the message as a draft. We continue to support this operation for existing workflows.
+
+**Append Email** saves a complete message in a folder of your choice. We recommend it for importing or restoring messages, copying email between accounts and creating drafts from EML files.
+
+To create messages with HTML and attachments, you can use [n8n-nodes-eml](https://github.com/umanamente/n8n-nodes-eml).
+
+> [!IMPORTANT]
+> Both operations save messages without sending them. To send a message, use the **Send Email** node in n8n.
+
+<a name="copy-email-between-imap-accounts"></a>
 
 ## Common workflows
 
-- [Process unread emails](docs/users/common-workflows/process-unread-emails.md) · [Download attachments](docs/users/common-workflows/download-attachments.md)
-- [Organize emails](docs/users/common-workflows/organize-emails.md) · [Monitor mailboxes](docs/users/common-workflows/monitor-mailboxes.md)
-- [Archive emails](docs/users/common-workflows/archive-emails.md) · [Restore emails](docs/users/common-workflows/restore-emails.md)
-- [Create email drafts](docs/users/common-workflows/create-email-drafts.md) · [Copy between accounts](docs/users/common-workflows/transfer-between-accounts.md)
+**[Browse step-by-step workflow examples →](docs/users/common-workflows/README.md)**
 
-## Copy email between IMAP accounts
+<a name="user-documentation"></a>
 
-Use **Download as EML** on the source and **Append Email** with the destination credentials. The [step-by-step guide](docs/users/common-workflows/transfer-between-accounts.md) includes verification of the copy.
+## Documentation
 
-### Message input and date
+| Guide | What you'll learn |
+| --- | --- |
+| [Getting Started](docs/users/getting-started.md) | How to install the node, connect your account and read your first message. |
+| [Operations](docs/users/operations/README.md) | What each operation does, which settings to use and what it returns. |
+| [Common Workflows](docs/users/common-workflows/README.md) | How to build workflows for common email tasks. |
+| [Understanding IMAP](docs/users/understanding-imap.md) | What UIDs, flags and EML files are, and why the sent and received dates can differ. |
+| [Best Practices](docs/users/best-practices.md) | How to process large amounts of email, save attachments and avoid duplicates. |
+| [Troubleshooting](docs/users/troubleshooting.md) | How to fix common problems and use debug mode. |
 
-Keep the binary field `data`, enable **Include Internal Date** and choose **Original Internal Date**. See [date sources and fallbacks](docs/users/operations/email/append-email/README.md#choosing-a-timestamp).
+<a name="troubleshooting--debug"></a>
 
-### Flags and keywords
+## Having trouble?
 
-Enable **Include Flags** on download and add **Preserve Original Flags** on append. Leave **Mark as Draft** off for regular mail. See [flag options](docs/users/operations/email/append-email/README.md#flags-and-keywords).
+Check the [troubleshooting guide](docs/users/troubleshooting.md) first. You may find a solution there.
 
-## User documentation
+<a name="reporting-issues"></a>
 
-[User guide](docs/users/README.md) · [Understanding IMAP](docs/users/understanding-imap.md) · [Best practices](docs/users/best-practices.md)
+If you still need help, [open an issue on GitHub](https://github.com/umanamente/n8n-nodes-imap/issues/new/choose). Please include these details if you can.
 
-## Troubleshooting & Debug
+- Your n8n version
+- Your `n8n-nodes-imap` version
+- Your email provider or IMAP server software
+- The operation you tried
+- What you expected and what happened instead
 
-Start with [common problems and solutions](docs/users/troubleshooting.md).
+<a name="enable-debug-mode"></a>
+<a name="getting-debug-information"></a>
 
-### Enable Debug Mode
+Logs from [debug mode](docs/users/troubleshooting.md#enable-debug-mode) can help us find the cause.
 
-Set `N8N_NODES_DEBUG_ENABLED=true` on a test instance and restart n8n. See [debug settings](docs/users/troubleshooting.md#enable-debug-mode).
+> [!WARNING]
+> Before sharing logs, remove passwords, email addresses, message contents and any other private information.
 
-### Getting Debug Information
+## Suggestions and feature requests
 
-Reproduce the problem with a test message and inspect [Debug Output](docs/users/troubleshooting.md#getting-debug-information) for errors.
+Have an idea for improving the node? [Request a feature on GitHub](https://github.com/umanamente/n8n-nodes-imap/issues/new/choose) and tell us what you'd like to do. An example from your workflow helps us understand what you need.
 
-### Reporting Issues
+<a name="contributing--development"></a>
 
-[Prepare a reproducible report](docs/users/troubleshooting.md#reporting-issues) and remove private data from logs before sharing.
+## For developers
 
-## Contributing & development
+We welcome contributions.
 
-[Maintainer resources](docs/maintainers/README.md) · [Contributing guide](CONTRIBUTING.md) · [Developer quick start](DEVELOPER.md)
+- [Contributing guide](CONTRIBUTING.md)
+- [Developer quick start](DEVELOPER.md)
+- [Maintainer documentation](docs/maintainers/README.md)
 
 ## Version history
 
-See the [changelog](CHANGELOG.md) for released features and fixes.
+See the [changelog](CHANGELOG.md) for new features, improvements and fixes.
