@@ -41,7 +41,7 @@ describe('runtime dependency compatibility', () => {
 			client as any,
 		);
 
-		expect(client.append).toHaveBeenCalledWith('Drafts', expect.any(String), ['\\Draft']);
+		expect(client.append).toHaveBeenCalledWith('Drafts', expect.any(String), ['\\Draft'], undefined);
 		expect(appendedMessage).toContain('\r\n');
 		expect(appendedMessage.split('\r\n').join('')).not.toMatch(/[\r\n]/);
 
