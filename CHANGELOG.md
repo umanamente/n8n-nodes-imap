@@ -1,3 +1,9 @@
+## [3.1.0](https://github.com/umanamente/n8n-nodes-imap/compare/v3.0.6...v3.1.0) (2026-12-19)
+
+### Features
+
+* **email:** append email with configurable internal date and flags ([1e9c7d4](https://github.com/umanamente/n8n-nodes-imap/commit/1e9c7d40e5abcc8b5cc80f84d9bada149f802d0c)), closes [#156](https://github.com/umanamente/n8n-nodes-imap/issues/156)
+
 ## [3.0.6](https://github.com/umanamente/n8n-nodes-imap/compare/v3.0.5...v3.0.6) (2026-12-06)
 
 ### Bug Fixes
