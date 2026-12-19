@@ -118,7 +118,7 @@ const greenmail = new GreenMailServer({
 
 ### Default Ports
 
-The shared Jest setup starts and publishes only IMAP and API because its `GREENMAIL_OPTS` enable those services.
+The shared Jest setup starts and publishes only IMAP and API because its `GREENMAIL_OPTS` enable those services. It uses Docker-assigned loopback host ports unless `GREENMAIL_IMAP_PORT` and `GREENMAIL_API_PORT` are set. Direct instances of `GreenMailServer` use the configured host ports, with these defaults:
 
 - IMAP (non-TLS): 3143
 - IMAPS (TLS): 3993
@@ -213,7 +213,7 @@ $env:GREENMAIL_IMAP_PORT="4143"; $env:GREENMAIL_API_PORT="18080"; npm run test:c
 
 #### Container already exists
 
-The utility automatically removes any existing container with the same name before starting a new one.
+The shared Jest setup creates a unique container name on every run. A direct `GreenMailServer` instance configured with an existing container name fails to start. Choose a different name or remove your own stale container manually.
 
 #### Tests timeout
 

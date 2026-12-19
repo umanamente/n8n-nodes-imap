@@ -8,11 +8,13 @@ import { simpleParser } from 'mailparser';
 import { EmailPartInfo, getEmailPartsInfoRecursive } from "../../../utils/EmailParts";
 import { cloneImapResultForJson } from "../../../utils/ImapSerialization";
 import { ImapFlowErrorCatcher, NodeImapError } from "../../../utils/ImapUtils";
+import { serializeInternalDate } from '../../../utils/EmailInternalDate';
 
 
 export enum EmailParts {
   BodyStructure = 'bodyStructure',
   Flags = 'flags',
+  InternalDate = 'internalDate',
   Size = 'size',
   AttachmentsInfo = 'attachmentsInfo',
   TextContent = 'textContent',
@@ -78,6 +80,11 @@ export const getEmailsListOperation: IResourceOperationDef = {
         {
           name: 'Flags',
           value: EmailParts.Flags,
+        },
+        {
+          name: 'Internal Date',
+          value: EmailParts.InternalDate,
+          description: 'The original IMAP timestamp, which can differ from the sender’s Date header',
         },
         {
           name: 'Size',
@@ -149,6 +156,9 @@ export const getEmailsListOperation: IResourceOperationDef = {
     }
     if (includeParts.includes(EmailParts.Flags)) {
       fetchQuery.flags = true;
+    }
+    if (includeParts.includes(EmailParts.InternalDate)) {
+      fetchQuery.internalDate = true;
     }
     if (includeParts.includes(EmailParts.Size)) {
       fetchQuery.size = true;
@@ -227,6 +237,7 @@ export const getEmailsListOperation: IResourceOperationDef = {
     for (const email of emailsList) {
       logger.info(`  ${email.uid}`);
       var item_json = cloneImapResultForJson(email);
+      if (fetchQuery.internalDate) item_json.internalDate = serializeInternalDate(email.internalDate);
 
       // add mailbox path to the item
       item_json.mailboxPath = mailboxPath;

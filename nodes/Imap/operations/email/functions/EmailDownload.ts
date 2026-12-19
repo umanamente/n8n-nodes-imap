@@ -3,6 +3,7 @@ import { IBinaryKeyData, IDataObject, IExecuteFunctions, INodeExecutionData, Log
 import { IResourceOperationDef } from "../../../utils/CommonDefinitions";
 import { getMailboxPathFromNodeParameter, parameterSelectMailbox } from "../../../utils/SearchFieldParameters";
 import { ImapFlowErrorCatcher, NodeImapError } from '../../../utils/ImapUtils';
+import { serializeInternalDate } from '../../../utils/EmailInternalDate';
 
 export const downloadOperation: IResourceOperationDef = {
   operation: {
@@ -43,7 +44,20 @@ export const downloadOperation: IResourceOperationDef = {
         },
       },
     },
-
+    {
+      displayName: 'Include Internal Date',
+      name: 'includeInternalDate',
+      type: 'boolean',
+      default: false,
+      description: 'Whether to include the original IMAP internalDate for use with Append Email',
+    },
+    {
+      displayName: 'Include Flags',
+      name: 'includeFlags',
+      type: 'boolean',
+      default: false,
+      description: 'Whether to include message flags and custom keywords for use with Append Email',
+    },
   ],
   async executeImapAction(context: IExecuteFunctions, logger: N8nLogger, itemIndex: number, client: ImapFlow): Promise<INodeExecutionData[] | null> {
     const mailboxPath = getMailboxPathFromNodeParameter(context, itemIndex);
@@ -59,9 +73,11 @@ export const downloadOperation: IResourceOperationDef = {
       uid: true,
       source: true,
     };
+    if (context.getNodeParameter('includeInternalDate', itemIndex, false)) query.internalDate = true;
+    if (context.getNodeParameter('includeFlags', itemIndex, false)) query.flags = true;
     const emailInfo = await client.fetchOne(emailUid, query, { uid: true });
 
-    if (!emailInfo) {
+    if (!emailInfo || !emailInfo.source) {
       const errors = ImapFlowErrorCatcher.getInstance(client).stopAndGetErrorsList();
       throw new NodeImapError(context.getNode(), 'Failed to fetch email', errors);
     }
@@ -70,10 +86,12 @@ export const downloadOperation: IResourceOperationDef = {
     let jsonData: IDataObject = {
       uid: emailInfo.uid,
     };
+    if (query.internalDate) jsonData.internalDate = serializeInternalDate(emailInfo.internalDate);
+    if (query.flags) jsonData.flags = emailInfo.flags ? Array.from(emailInfo.flags) : null;
 
     if (outputToBinary) {
       // output to binary data
-      const binaryData = await context.helpers.prepareBinaryData(emailInfo.source!, mailboxPath + '_' + emailUid + '.eml', 'message/rfc822');
+      const binaryData = await context.helpers.prepareBinaryData(emailInfo.source, mailboxPath + '_' + emailUid + '.eml', 'message/rfc822');
       binaryFields = {
         [binaryPropertyName]: binaryData,
       };
@@ -81,7 +99,7 @@ export const downloadOperation: IResourceOperationDef = {
       // output to JSON as text
       jsonData = {
         ...jsonData,
-        emlContent: emailInfo.source!.toString(),
+        emlContent: emailInfo.source.toString(),
       };
     }
 

@@ -1,5 +1,6 @@
 import { IResourceDef } from '../../utils/CommonDefinitions';
 import { resourceEmail } from './ResourceName';
+import { appendEmailOperation } from './functions/EmailAppend';
 import { copyEmailOperation } from './functions/EmailCopy';
 import { createDraftOperation } from './functions/EmailCreateDraft';
 import { downloadOperation } from './functions/EmailDownload';
@@ -20,5 +21,6 @@ export const emailResourceDefinitions: IResourceDef = {
 		copyEmailOperation,
 		setEmailFlagsOperation,
 		createDraftOperation,
+		appendEmailOperation,
 	],
 };

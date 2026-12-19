@@ -5,7 +5,7 @@ This directory contains tests that require a GreenMail IMAP server running in a 
 ## Global Setup
 
 All tests in this directory share a single GreenMail container instance that is:
-- Started once before any tests run (via `setup.ts`)
+- Started once before any tests run (via `globalSetup.ts`)
 - Available to all test files in this directory
 - Stopped once after all tests complete
 
@@ -45,9 +45,11 @@ The global setup is configured in `jest.config.js` using Jest's project feature:
 ## Requirements
 
 - Docker must be installed and running
-- Default host ports 3143 and 8080 must be available for the shared IMAP/API setup, or overridden with `GREENMAIL_IMAP_PORT` and `GREENMAIL_API_PORT`
+- The shared IMAP/API setup uses Docker-assigned loopback ports by default. Set `GREENMAIL_IMAP_PORT` and `GREENMAIL_API_PORT` only if you need specific available host ports.
 
 ## Adding New Tests
+
+Put portable IMAP scenarios in [`../SharedImap/EmailTransfer.ts`](../SharedImap/EmailTransfer.ts) so they run on both GreenMail and Dovecot. Keep GreenMail API and server-specific cases in this project.
 
 To add a new test file that uses GreenMail:
 

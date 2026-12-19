@@ -15,6 +15,30 @@ npm run test:watch
 npm run test:coverage
 ```
 
+## Real IMAP integration tests
+
+`WithGreenmail` (GreenMail 2.1.7) and `WithDovecot` (Dovecot 2.3.21) use real Docker servers. The same scenarios in `SharedImap/EmailTransfer.ts` execute the n8n node and independently inspect stored messages through IMAP on each server. Thin project entry points provide the credentials for isolated synthetic test accounts. Existing GreenMail API and sequential tests stay in `WithGreenmail`.
+
+The shared scenarios cover EML download, Append Email, binary fidelity for 8-bit messages and large MIME attachments, original and fallback INTERNALDATE, standard flags, keywords and flag overrides, cross-account transfers, Copy, Move, Set Flags and invalid inputs or missing mailboxes. Both pinned servers support custom keywords and UIDPLUS, so those assertions apply to both. Server-managed flags such as `\Recent` may vary. The tests assert the presence or absence of the user-selectable flags independently.
+
+```bash
+# One server at a time
+npm test -- --selectProjects WithGreenmail
+npm test -- --selectProjects WithDovecot
+
+# Only the common tests on both servers
+npm test -- --selectProjects WithGreenmail WithDovecot --testPathPatterns EmailTransfer
+
+# All non-container projects (works without Docker)
+npm test -- --ignoreProjects WithGreenmail WithDovecot
+```
+
+Alternatively, set `SKIP_GREENMAIL_TESTS=true` and/or `SKIP_DOVECOT_TESTS=true` to skip container startup and the tests that require those servers. In PowerShell use `$env:SKIP_GREENMAIL_TESTS = 'true'` and `$env:SKIP_DOVECOT_TESTS = 'true'`.
+
+Docker needs to be running. The setup uses unique container names, publishes only required ports on loopback, and waits for an authenticated IMAP session. Teardown removes the containers created by that run and their anonymous volumes. No manual setup, external credentials, or mail data are required. If a test process is forcibly interrupted, use `docker ps -a` to identify and remove only that run's `n8n-imap-greenmail-*` or `n8n-imap-dovecot-*` container using `docker rm -f -v <container-id>`.
+
+The GitHub Actions coverage run includes both server projects. Stable releases require the successful Test workflow, and the beta release workflow runs the same coverage command before publishing.
+
 ## Writing Tests
 
 Tests should follow these conventions:

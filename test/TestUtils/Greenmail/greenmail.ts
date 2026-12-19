@@ -11,7 +11,8 @@
  *   await greenmail.stop();
  */
 
-import { execSync, exec, spawn, ChildProcess } from 'child_process';
+import { spawn } from 'child_process';
+import { docker, publishedPort, removeContainer } from '../DockerContainer';
 import * as net from 'net';
 import { GreenmailApi } from './GreenmailApi';
 import { createImapClient } from '../../../nodes/Imap/utils/ImapUtils';
@@ -35,7 +36,7 @@ export interface GreenMailConfig {
   apiPort?: number;
   /** Container name for Docker (default: greenmail-test) */
   containerName?: string;
-  /** Docker image to use (default: greenmail/standalone:2.0.1) */
+  /** Docker image to use (default: greenmail/standalone:2.1.7) */
   dockerImage?: string;
   /** Startup timeout in milliseconds (default: 10000) */
   startupTimeout?: number;
@@ -88,7 +89,7 @@ export function getDefaultGreenMailConfig(overrides: GreenMailConfig = {}): Requ
 export class GreenMailServer {
   private config: Required<GreenMailConfig>;
   private containerRunning: boolean = false;
-  private dockerProcess?: ChildProcess;
+  private containerId?: string;
   private apiClient: GreenmailApi;
   logger: any;
 
@@ -110,58 +111,10 @@ export class GreenMailServer {
   }
 
   /**
-   * Check if Docker is available on the system
-   */
-  private isDockerAvailable(): boolean {
-    try {
-      execSync('docker --version', { stdio: 'ignore' });
-      return true;
-    } catch (error) {
-      return false;
-    }
-  }
-
-  /**
-   * Check if a container with the given name already exists
-   */
-  private containerExists(): boolean {
-    try {
-      const output = execSync(`docker ps -a --filter name=${this.config.containerName} --format "{{.Names}}"`, {
-        encoding: 'utf-8',
-      }).trim();
-      return output === this.config.containerName;
-    } catch (error) {
-      return false;
-    }
-  }
-
-  /**
-   * Remove existing container if it exists
-   */
-  private async removeExistingContainer(): Promise<void> {
-    if (this.containerExists()) {
-      try {
-        execSync(`docker rm -f ${this.config.containerName}`, { stdio: 'ignore' });
-      } catch (error) {
-        console.warn(`Failed to remove existing container: ${error}`);
-      }
-    }
-  }
-
-  /**
-   * Start the GreenMail server in a Docker container
+   * Start the GreenMail server in a Docker container.
+   * A port of zero requests an ephemeral loopback port from Docker.
    */
   async start(): Promise<void> {
-    if (!this.isDockerAvailable()) {
-      throw new Error(
-        'Docker is not available. Please install Docker to run GreenMail tests. ' +
-        'Alternatively, set SKIP_GREENMAIL_TESTS=true to skip these tests.'
-      );
-    }
-
-    // Remove any existing container with the same name
-    await this.removeExistingContainer();
-
     const greenmailOpts = [
       '-Dgreenmail.setup.test.imap',
       '-Dgreenmail.setup.test.api',
@@ -169,48 +122,33 @@ export class GreenMailServer {
       '-Dgreenmail.auth.disabled=false',
       '-Dgreenmail.verbose',
     ];
-
-    const dockerArgs = [
-      'run',
-      '--rm',
-      '--name', this.config.containerName,
-      '-p', `${this.config.imapPort}:3143`,
-      '-p', `${this.config.apiPort}:8080`,
-      '-e', `GREENMAIL_OPTS=${greenmailOpts.join(' ')}`,
-      this.config.dockerImage,
-    ];
-
-    // Start Docker container
-    if (this.config.enableDebugLogs) {
-      console.log('Starting GreenMail server in Docker container with logs enabled...');
-      this.dockerProcess = spawn('docker', dockerArgs, {
-        stdio: ['ignore', 'pipe', 'pipe'],
-      });
-
-      this.dockerProcess.stdout?.on('data', (data) => {
-        const output = data.toString();
-        if (this.config.enableDebugLogs) {
-          console.log(`[GreenMail STDOUT]: ${output}`);
+    const binding = (hostPort: number, containerPort: number) =>
+      `127.0.0.1:${hostPort || ''}:${containerPort}`;
+    try {
+      this.containerId = docker([
+        'create', '--name', this.config.containerName,
+        '-p', binding(this.config.imapPort, 3143),
+        '-p', binding(this.config.apiPort, 8080),
+        '-e', `GREENMAIL_OPTS=${greenmailOpts.join(' ')}`,
+        this.config.dockerImage,
+      ]);
+      docker(['start', this.containerId]);
+      this.config.imapPort = publishedPort(this.containerId, 3143);
+      this.config.apiPort = publishedPort(this.containerId, 8080);
+      this.apiClient = new GreenmailApi(this.config);
+      await this.waitForGreenmailServerReady();
+      this.containerRunning = true;
+    } catch (error) {
+      if (this.containerId) {
+        try {
+          console.error(docker(['logs', '--tail', '100', this.containerId]));
+        } finally {
+          removeContainer(this.containerId);
+          this.containerId = undefined;
         }
-      });
-
-      this.dockerProcess.stderr?.on('data', (data) => {
-        const output = data.toString();
-        if (this.config.enableDebugLogs) {
-          console.error(`[GreenMail STDERR]: ${output}`);
-        }
-      });
-    } else {
-      console.log('Starting GreenMail server in Docker container without logs (detached)...');
-      this.dockerProcess = spawn('docker', dockerArgs, {
-        detached: true,
-        stdio: 'ignore',
-      });
+      }
+      throw error;
     }
-
-    // Wait for GreenMail to be ready
-    await this.waitForContainerReady();
-    this.containerRunning = true;
   }
 
   /**
@@ -294,94 +232,21 @@ export class GreenMailServer {
   }
 
   /**
-   * Wait for GreenMail server to be ready by checking if the port is accessible
-   */
-  private async waitForContainerReady(): Promise<void> {
-    const startTime = Date.now();
-    const checkInterval = 500; // Check every 500ms
-
-    let containerIsReady = false;
-
-    while (Date.now() - startTime < this.config.startupTimeout) {
-      try {
-        // Check if container is running
-        const output = execSync(
-          `docker ps --filter name=${this.config.containerName} --format "{{.Status}}"`,
-          { encoding: 'utf-8' }
-        ).trim();
-
-        // console.log(`GreenMail container status: ${output}`);
-
-        if (output.startsWith('Up')) {
-          containerIsReady = true;
-          break;
-        }
-      } catch (error) {
-        // Continue waiting
-      }
-
-      await this.sleep(checkInterval);
-    }
-
-    if (!containerIsReady) {
-      throw new Error(
-        `GreenMail server failed to start within ${this.config.startupTimeout}ms. ` +
-        'Try increasing startupTimeout in config, set GREENMAIL_STARTUP_TIMEOUT environment variable (in milliseconds), or check Docker logs.'
-      );
-    }
-
-    // container is running, now check full readiness
-    await this.waitForGreenmailServerReady();
-  }
-
-
-
-  /**
-   * Stop the GreenMail server
+   * Stop the GreenMail server using the ID returned by this instance's docker create.
    */
   async stop(): Promise<void> {
-    if (!this.containerRunning) {
-      return;
+    if (!this.containerId) return;
+    if (this.config.enableDebugLogs) console.log(docker(['logs', this.containerId]));
+    if (this.config.waitContainerStop) {
+      removeContainer(this.containerId);
+    } else {
+      spawn('docker', ['rm', '-f', '-v', this.containerId], {
+        detached: true,
+        stdio: 'ignore',
+      }).unref();
     }
-
-    try {
-      console.log('Stopping GreenMail container...');
-      const stopStartTime = Date.now();
-      
-      if (this.config.waitContainerStop) {
-        // Wait for container to fully stop using exec with promise wrapper
-        await new Promise<void>((resolve, reject) => {
-          exec(`docker stop ${this.config.containerName}`, (error, stdout, stderr) => {
-            if (error) {
-              reject(error);
-            } else {
-              resolve();
-            }
-          });
-        });
-        const stopTime = Date.now() - stopStartTime;
-        console.log(`GreenMail container stopped in ${stopTime}ms`);
-        console.log('GreenMail server stopped.');
-      } else {
-        // kill the container without waiting
-        if (this.dockerProcess) {
-          this.dockerProcess.kill('SIGKILL');
-          console.log('Sent SIGKILL to GreenMail server process.');
-        }
-        // Fire and forget - spawn detached process that won't leave unfinished promises
-        spawn('docker', ['stop', this.config.containerName], {
-          detached: true,
-          stdio: 'ignore'
-        }).unref();
-        console.log('GreenMail server stop initiated. Not waiting for completion.');
-      }
-
-    } catch (error) {
-      console.warn(`Failed to stop GreenMail container: ${error}`);
-    }
-
     this.containerRunning = false;
-    this.dockerProcess = undefined;
+    this.containerId = undefined;
   }
 
   /**
@@ -415,6 +280,11 @@ export class GreenMailServer {
    */
   getImapPort(): number {
     return this.config.imapPort;
+  }
+
+  /** Get the REST API port. */
+  getApiPort(): number {
+    return this.config.apiPort;
   }
 
   /**
@@ -467,6 +337,8 @@ export class GreenMailServer {
       return true;
     } catch (error) {
       return false;
+    } finally {
+      client.close();
     }
   }
 }

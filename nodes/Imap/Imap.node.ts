@@ -4,6 +4,7 @@ import { getAllResourceNodeParameters, IResourceOperationDef } from './utils/Com
 import { ImapCredentialsData } from '../../credentials/ImapCredentials.credentials';
 import { ImapFlowErrorCatcher, NodeImapError, createImapClient } from './utils/ImapUtils';
 import { loadMailboxList } from './utils/SearchFieldParameters';
+import { loadMailboxKeywords } from './utils/AppendFlags';
 import { CREDENTIALS_TYPE_CORE_IMAP_ACCOUNT, CREDENTIALS_TYPE_THIS_NODE, credentialNames, getImapCredentials } from './utils/CredentialsSelector';
 import { ImapNodeDebugParameters, ImapNodeDebugUtils } from './utils/debug/ImapNodeDebugUtils';
 import { DebugLoggerWatcher } from './utils/debug/DebugLoggerWatcher';
@@ -150,6 +151,7 @@ export class Imap implements INodeType {
   };
 
   methods = {
+    loadOptions: { loadMailboxKeywords },
     listSearch: {
       loadMailboxList: loadMailboxList,
     },

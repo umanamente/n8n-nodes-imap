@@ -669,6 +669,8 @@ describeWithGreenMail('Imap Node - with GreenMail', () => {
         authentication: 'imapThisNode',
         resource: 'email',
         operation: 'downloadEml',
+        includeInternalDate: false,
+        includeFlags: false,
         mailboxPath: {"value": 'TopLevelMailbox.ChildMailbox'},
         emailUid: '1',
         outputToBinary: false,

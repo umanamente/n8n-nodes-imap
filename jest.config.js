@@ -58,6 +58,24 @@ module.exports = {
       },
     },
     {
+      displayName: 'WithDovecot',
+      preset: 'ts-jest',
+      testEnvironment: 'node',
+      roots: ['<rootDir>/test', '<rootDir>/credentials', '<rootDir>/nodes'],
+      testMatch: ['**/test/WithDovecot/**/*.test.ts'],
+      modulePathIgnorePatterns: ['<rootDir>/dist/'],
+      globalSetup: '<rootDir>/test/WithDovecot/globalSetup.ts',
+      globalTeardown: '<rootDir>/test/WithDovecot/globalTeardown.ts',
+      transform: {
+        '^.+\\.ts$': [
+          'ts-jest',
+          {
+            tsconfig: 'tsconfig.test.json',
+          },
+        ],
+      },
+    },
+    {
       displayName: 'WithImapflowMock',
       preset: 'ts-jest',
       testEnvironment: 'node',
