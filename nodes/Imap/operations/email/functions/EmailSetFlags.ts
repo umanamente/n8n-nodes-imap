@@ -3,22 +3,11 @@ import { IDataObject, IExecuteFunctions, INodeExecutionData, Logger as N8nLogger
 import { IResourceOperationDef } from "../../../utils/CommonDefinitions";
 import { getMailboxPathFromNodeParameter, parameterSelectMailbox } from '../../../utils/SearchFieldParameters';
 import { ImapFlowErrorCatcher, NodeImapError } from "../../../utils/ImapUtils";
-
-
-export enum ImapFlags {
-  Answered = '\\Answered',
-  Flagged = '\\Flagged',
-  Deleted = '\\Deleted',
-  Seen = '\\Seen',
-  Draft = '\\Draft',
-}
+import { ImapFlags, splitCustomFlags } from '../../../utils/EmailFlags';
+export { ImapFlags } from '../../../utils/EmailFlags';
 
 const KEY_SET_CUSTOM_FLAGS = 'setFlags';
 const KEY_REMOVE_CUSTOM_FLAGS = 'removeFlags';
-
-function splitSpaceSeparatedString(input: string): string[] {
-  return input.trim().split(/\s+/).filter(f => f !== '');
-}
 
 export const setEmailFlagsOperation: IResourceOperationDef = {
   operation: {
@@ -115,11 +104,11 @@ export const setEmailFlagsOperation: IResourceOperationDef = {
     for (const key in flags) {
         if (key === KEY_SET_CUSTOM_FLAGS) {
             const customVal = flags[key] as string;
-            const customFlagsList: string[] = splitSpaceSeparatedString(customVal);
+            const customFlagsList: string[] = splitCustomFlags(customVal);
             flagsToSet.push(...customFlagsList);
         } else if (key === KEY_REMOVE_CUSTOM_FLAGS) {
             const customVal = flags[key] as string;
-            const customFlagsList: string[] = splitSpaceSeparatedString(customVal);
+            const customFlagsList: string[] = splitCustomFlags(customVal);
             flagsToRemove.push(...customFlagsList);
         } else {
             if (flags[key]) {
