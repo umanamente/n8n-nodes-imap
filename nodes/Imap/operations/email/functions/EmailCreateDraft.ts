@@ -131,6 +131,48 @@ export const createDraftOperation: IResourceOperationDef = {
         },
       },
     },
+    {
+      displayName: 'Mark as Draft',
+      name: 'markAsDraft',
+      type: 'boolean',
+      default: true,
+      description: 'Whether to append the message with the \\Draft flag. Turn off when appending a finished message, for example when moving mail between accounts.',
+      displayOptions: {
+        show: {
+          inputFormat: [
+            'rfc822',
+          ],
+        },
+      },
+    },
+    {
+      displayName: 'Use Date Header as Internal Date',
+      name: 'useDateHeaderAsInternalDate',
+      type: 'boolean',
+      default: false,
+      description: 'Whether to keep the original date by using the message Date header as the IMAP internal date, so mail clients sort it by when it was sent instead of when it was appended',
+      displayOptions: {
+        show: {
+          inputFormat: [
+            'rfc822',
+          ],
+        },
+      },
+    },
+    {
+      displayName: 'Internal Date',
+      name: 'internalDate',
+      type: 'dateTime',
+      default: '',
+      description: 'Optional internal date to store with the appended message. Overrides the Date header option when set. Leave empty to let the server use the current time.',
+      displayOptions: {
+        show: {
+          inputFormat: [
+            'rfc822',
+          ],
+        },
+      },
+    },
   ],
 
   async executeImapAction(context: IExecuteFunctions, logger: N8nLogger, itemIndex: number, client: ImapFlow): Promise<INodeExecutionData[] | null> {
@@ -220,6 +262,34 @@ export const createDraftOperation: IResourceOperationDef = {
       rfc822Content = result.info!.message.toString('utf8');
     }
 
+    // Append options (RFC822 input only, so existing Fields workflows are unchanged)
+    let appendFlags: string[] = ["\\Draft"];
+    let internalDate: Date | undefined = undefined;
+    if (inputFormat === 'rfc822') {
+      const markAsDraft = context.getNodeParameter('markAsDraft', itemIndex, true) as boolean;
+      appendFlags = markAsDraft ? ["\\Draft"] : [];
+
+      const internalDateValue = context.getNodeParameter('internalDate', itemIndex, '') as string;
+      const useDateHeader = context.getNodeParameter('useDateHeaderAsInternalDate', itemIndex, false) as boolean;
+      let dateValue = internalDateValue;
+      if (!dateValue && useDateHeader) {
+        // Headers end at the first empty line; a Date header may be folded
+        // across lines, so unfold continuation lines before matching.
+        const headerBlock = rfc822Content.split(/\r?\n\r?\n/)[0].replace(/\r?\n[ \t]+/g, ' ');
+        const dateHeader = headerBlock.match(/^Date:[ \t]*(.+)$/im);
+        if (!dateHeader) {
+          throw new NodeOperationError(context.getNode(), 'Use Date Header as Internal Date is on, but the email has no Date header');
+        }
+        dateValue = dateHeader[1].trim();
+      }
+      if (dateValue) {
+        internalDate = new Date(dateValue);
+        if (isNaN(internalDate.getTime())) {
+          throw new NodeOperationError(context.getNode(), `Invalid internal date: ${dateValue}`);
+        }
+      }
+    }
+
     await client.mailboxOpen(destinationMailboxPath, { readOnly: false });
 
     ImapFlowErrorCatcher.getInstance(client).startErrorCatching();
@@ -227,7 +297,8 @@ export const createDraftOperation: IResourceOperationDef = {
     const resp = await client.append(
       destinationMailboxPath,
       rfc822Content,
-      ["\\Draft"],
+      appendFlags,
+      internalDate,
     );
 
 
