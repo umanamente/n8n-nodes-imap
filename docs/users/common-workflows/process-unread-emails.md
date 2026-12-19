@@ -16,7 +16,7 @@ Run just this node first. Check `mailboxPath`, `uid` and `envelope.subject`. If 
 
 ## 2. Process each match
 
-For example, [download and save an attachment](download-attachments.md). Connect only the success output to the next step. Some nodes, including **Download Attachment**, can replace the JSON that held the original UID.
+For example, [download and save an attachment](download-attachments.md). Add **Include Message Parts → Attachments Info** to **Find unread** and connect it to the **Filter** step in that guide. Connect the next step only to the successful file write. Some nodes, including **Download Attachment**, can replace the JSON that held the original UID.
 
 ## 3. Mark the source as read
 
@@ -33,7 +33,7 @@ If you split a message into several files, collect the results for all the files
 
 ## Check the result
 
-Run **Find unread** again. The invoice you processed should be gone from the results. You can also search for its UID with **Include Message Parts → Flags** and check for `\Seen`.
+Run **Find unread** again. The invoice you processed should be gone from the results. To check the flag, run a separate search for the UID without the unread filter. Select **Include Message Parts → Flags** and look for `\Seen`.
 
 Another email app can mark the same message as read or unread. If you need to process each message exactly once, keep a separate record of the messages you've handled.
 

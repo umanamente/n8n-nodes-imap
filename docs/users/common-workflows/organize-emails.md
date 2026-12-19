@@ -20,7 +20,7 @@
 
 Find the invoice in `Invoices` and check that it's gone from `INBOX`. If you used [Copy](../operations/email/copy/README.md), you should see it in both folders.
 
-After a copy, the next search can find the original again. If this workflow runs regularly, save the UIDs you've processed or add a keyword to those messages.
+After a copy, the next search can find the original again. If you copy mail regularly, skip messages you've already processed. For example, after a successful copy, use **Set Flags** on the original in `INBOX`. Use the source UID from **Get Many** for this step. The result of **Copy** may include a UID map, but it doesn't have a single `uid` field. Add a keyword to the original and use **Flags → Custom Flag (Not Set)** with that keyword in the next search. You can also [track processed UIDs](../best-practices.md#keep-message-identity-across-steps).
 
 To copy messages to another account with different credentials, follow [Copy email between IMAP accounts](transfer-between-accounts.md).
 

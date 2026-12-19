@@ -31,7 +31,7 @@ Choosing an internal date leaves the message headers unchanged. If the date you 
 
 - **Missing input date** means the field is absent, null, empty or contains only whitespace.
 - **Missing header** means the message has no Date header at all.
-- **Invalid date** means the node stops before saving the message. If you use the Date header, it must appear exactly once. Empty headers, malformed comments and impossible dates like February 31 all cause errors.
+- **Invalid date** means the node stops before saving the message. If you use the Date header, it must appear exactly once and include a time zone. An empty Date header, a malformed comment or an impossible date like February 31 causes an error.
 
 The node tries only one fallback. If you choose **Use Date Header** as the fallback and there's no Date header, the item fails.
 
@@ -58,11 +58,11 @@ Under **Preserve Original Flags**, choose how much to copy.
 - **Standard Flags and Custom Keywords** includes those three flags and your custom keywords.
 - **None** leaves out all the original flags.
 
-The node never copies `\Draft`, `\Recent` or `\Deleted` from the original.
+The node never copies `\Draft`, `\Recent` or `\Deleted` from the original. Use **Mark as Draft** to create a draft. Only turn on **Deleted** if you want the server to mark the copy for removal. The destination server can add `\Recent` on its own.
 
 Your choices override the flags you copy. For example, add **Seen** and turn it off to make the copy unread. If you add and remove the same keyword, the node adds it.
 
-IMAP treats each keyword as a single name (an atom) and ignores letter case. Use simple names without spaces or backslashes. Check which keywords the destination supports. You can save a message without opening the folder for reading.
+IMAP treats each keyword as a single name (an atom) and ignores letter case. Use printable ASCII names such as `Reviewed`. Spaces separate keywords. A backslash or a special character such as `*` or `%` causes an error. Check which keywords the destination supports. You can save a message without opening the folder for reading.
 
 ## Example
 

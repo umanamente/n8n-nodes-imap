@@ -26,7 +26,7 @@ Connect a **Manual Trigger** to **Mailbox → Get Status**. Run it on an inbox w
 
 - `messages` counts all messages. `unseen` counts unread messages. Here an **IF** node with `{{ $json.unseen > 0 }}` takes the true branch.
 - `uidNext` is the next UID the server expects to use. To get the UIDs of messages already in the folder, use [Email → Get Many](../../email/get-many/README.md).
-- Save `uidValidity` with your UIDs. The node returns large numeric IDs as strings.
+- Save `uidValidity` with your UIDs. Your server chooses this value, so yours may differ from the example. The node returns `uidValidity` and `highestModseq` as strings to keep all their digits.
 - Some servers also return `recent` and `highestModseq`.
 
 ## If counts look wrong

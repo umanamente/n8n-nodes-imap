@@ -11,9 +11,9 @@ Choose a **Resource**, then an **Operation**. For example, **Get Many** lists fo
 
 ## Reading the examples
 
-- The node runs once for each input item. To run a search or change a folder just once, start with one item from a **Manual Trigger**.
+- The node uses the same account, resource and operation for all input items. It runs that operation once per item. To run a search or change a folder just once, start with one item from a **Manual Trigger**.
 - **Mailbox** defaults to `INBOX`. Choose **List** to pick a folder or **Path** to enter its full path on the server. You can find the path with [Mailbox → Get Many](mailbox/get-many/README.md).
-- If the previous step returned one message from the same folder, set **Email UID** to `{{ $json.uid }}`. Read [how UIDs work](../understanding-imap.md#uids-and-uidvalidity) before you combine results from different accounts.
+- If the previous step returned one message from the same folder, set **Email UID** to `{{ $json.uid }}` in **Expression** mode. Read [how UIDs work](../understanding-imap.md#uids-and-uidvalidity) before you combine results from different accounts.
 - Each JSON example shows the fields you need from one output item. Your server chooses the IDs and may return more fields. Look for files in the **Binary** tab of the same item.
 - An optional setting takes its default value when you add it. To stop filtering by a field, remove that filter from the list.
 

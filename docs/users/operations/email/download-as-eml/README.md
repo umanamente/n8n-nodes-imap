@@ -37,7 +37,7 @@ To save this file with **Append Email**, enter `data` in **Input Binary Field**.
 
 ## Output and missing metadata
 
-By default, the JSON contains only `uid`. If you ask for the internal date or flags, the node gets them in the same request as the message. If the server can't provide a field you requested, its value is `null`.
+With the default binary output, the JSON contains only `uid`. Turn off **Output to Binary Data** to get `emlContent` alongside the UID. If you ask for the internal date or flags, the node gets them in the same request as the message. If the server omits a date or flags you requested, that field is `null`. If the server returns an invalid date, the node reports an error.
 
 The date and flags belong to this copy of the message on the IMAP server. The node returns them alongside the EML file. Save them separately with your backup if you want to restore them later.
 

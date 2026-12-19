@@ -4,6 +4,12 @@
 
 Pick a task below. Each guide shows you what to put into the workflow and how to check the result. Start with a **Manual Trigger** and one test message. You can look up any setting in the [operation guides](../operations/README.md).
 
+## Before you use a file example
+
+The archive, restore and attachment examples use `/tmp/lab/files` as a test folder. Replace it throughout the workflow with an existing folder that n8n can read and write. In n8n 2.x, file access defaults to `~/.n8n-files`. Use the full path inside the container if you run n8n in Docker. See [file access settings](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.readwritefile/).
+
+## Choose a workflow
+
 | Task | Result |
 | --- | --- |
 | [Process unread emails](process-unread-emails.md) | Find unread messages and mark each one as read after processing. |

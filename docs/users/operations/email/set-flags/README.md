@@ -28,7 +28,7 @@ Both keyword fields start empty. If you enter the same keyword with the same spe
 
 ## Example
 
-1. Connect [Get Many](../get-many/README.md) to **Set Flags**. Use the same `INBOX` in both nodes.
+1. Connect [Get Many](../get-many/README.md) to **Set Flags**. Use the same `INBOX` in both nodes. Filter by the UID of one test message and check the result before you change any flags.
 2. Set **Email UID** to `{{ $json.uid }}`.
 3. Add **Seen** and turn it on.
 4. Enter `Reviewed` in **Set Custom Flags** and `Pending` in **Remove Custom Flags**. Run the node.

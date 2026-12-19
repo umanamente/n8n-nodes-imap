@@ -8,9 +8,9 @@ Save each message as two files. The EML file holds the email and its attachments
 
 ## Prepare a small export
 
-Choose an existing folder where the n8n worker can write files. This test uses `/tmp/lab/files`. Check your [file access settings](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.readwritefile/).
+Replace `/tmp/lab/files` in both file paths with [a folder n8n can use](README.md#before-you-use-a-file-example). Check your [file access settings](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.readwritefile/).
 
-For a long-term archive, use storage that keeps your files when n8n restarts. Keep files from different accounts, mailboxes and UIDVALIDITY values in separate locations.
+For a long-term archive, use storage that keeps your files when n8n restarts. Keep files from different accounts, mailboxes and UIDVALIDITY values in separate locations. Save these three details with your archive. **Download as EML** doesn't include them in its JSON.
 
 1. Run [Get Many](../operations/email/get-many/README.md) in `Invoices` with **Limit** set to `1`. Choose a message you'll recognize.
 2. Add [Download as EML](../operations/email/download-as-eml/README.md) and name the node `Export`. Choose `Invoices` and set **Email UID** to `{{ $json.uid }}`. Keep the binary file in `data`. Turn on **Include Internal Date** and **Include Flags**.

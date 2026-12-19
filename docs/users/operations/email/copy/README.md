@@ -14,7 +14,7 @@ Copy one or more messages to an existing folder in the same account. The origina
 
 ## Example
 
-1. Create an empty folder called `Sandbox` for this test.
+1. Create an empty folder called `Sandbox` for this test. Use a test account with a message you can safely copy.
 2. Use **Get Many** to select one message in `INBOX`.
 3. Connect **Copy** and set **Source Mailbox** to `INBOX`.
 4. Set **Email UID** to `{{ $json.uid }}` and **Destination Mailbox** to `Sandbox`. Run the node once.

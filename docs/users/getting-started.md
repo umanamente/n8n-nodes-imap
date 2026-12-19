@@ -28,7 +28,7 @@ Set **Credential Type** to **IMAP** and create a new credential. Enter the setti
 
 Choose an encrypted connection that your provider supports. See [TLS for mail access](https://www.rfc-editor.org/rfc/rfc8314.html). Save your password in n8n credentials. This node uses a username and password. It can't sign in if your provider only accepts OAuth2.
 
-Already using the built-in **Email Trigger (IMAP)** node? Set **Credential Type** to **N8N IMAP Trigger Node** and select your saved [IMAP credential](https://docs.n8n.io/integrations/builtin/credentials/imap/).
+Already using the built-in **Email Trigger (IMAP)** node? Set **Credential Type** to **N8N IMAP Trigger Node** and select your saved [IMAP credential](https://docs.n8n.io/integrations/builtin/credentials/imap/). If that credential has SSL/TLS off, the IMAP node uses **If Supported (default)** for STARTTLS. To require STARTTLS, use the node's own **IMAP** credential and select **Always**.
 
 ## List folders
 

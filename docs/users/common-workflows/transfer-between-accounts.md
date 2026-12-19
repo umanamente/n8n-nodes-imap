@@ -26,7 +26,7 @@ Look for the EML file under **Binary → data**. In the JSON, check that `intern
 
 ## 3. Store the copy on the destination
 
-Connect [Append Email](../operations/email/append-email/README.md). Use the **destination credentials** and choose an existing folder such as `Archive`. Apply these settings.
+Connect [Append Email](../operations/email/append-email/README.md). Use the **destination credentials** and choose an existing folder such as `Archive`. Use the settings below. If the source didn't return a `flags` array, skip the last row.
 
 | Parameter | Value |
 | --- | --- |
@@ -37,16 +37,16 @@ Connect [Append Email](../operations/email/append-email/README.md). Use the **de
 | Mark as Draft | Off |
 | Flags → Preserve Original Flags | Standard Flags |
 
-This keeps the original read, answered and flagged states. Choose **Standard Flags and Custom Keywords** only if the destination folder accepts your keywords.
+**Standard Flags** keeps the original read, answered and flagged states. Choose **Standard Flags and Custom Keywords** only if the destination folder accepts your keywords.
 
 ## 4. Verify the copy
 
 Check that `internalDateSource` is `original` and `dateFallbackUsed` is `false`. Then find the copy in the destination account.
 
-- **If the server returned a UID**, use **Get Many**. Set **Mailbox** to `Archive` and **Search Filters → UID** to `{{ $json.uid }}`. Under **Include Message Parts**, select **Internal Date** and **Flags**.
+- **If the server returned a UID**, use **Get Many**. Set **Mailbox** to `Archive` and **Search Filters → UID** to `{{ $json.uid }}`. Under **Include Message Parts**, select **Internal Date**, **Flags** and **Attachments Info**.
 - **If you didn't get a UID**, the server may still have saved the message. Search the destination by subject and sender. Compare the message IDs and contents to find the right copy.
 
-Compare `internalDate` with the original time down to the second. A message that arrived at `2024-03-01T08:10:00Z` should keep that time even if the header says `07:45:00Z`. Check the subject, attachments and flags too.
+Compare `internalDate` with the original time down to the second. A message that arrived at `2024-03-01T08:10:00Z` should keep that time even if the header says `07:45:00Z`. Check the subject, attachment list and flags too. To compare the actual files, run **Download Attachment** on both copies. The server may add `\Recent` even though the workflow doesn't copy it.
 
 This workflow leaves the original in place. If the connection closed before you got a reply, check for a copy before you try again. Only consider moving the original after you've checked the copy.
 

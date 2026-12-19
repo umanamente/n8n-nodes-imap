@@ -9,13 +9,23 @@ Find messages in one folder. Each match gives you one item with a UID you can us
 | Parameter | Default | How to use it |
 | --- | --- | --- |
 | Mailbox | `INBOX` | Choose the folder to search. The UIDs you get belong to that folder. |
-| Date Range | Unrestricted | The server checks the message's internal date by whole days. **Since** includes the day you choose. **Before** leaves that day out. |
+| Date Range | Unrestricted | Use **Since** and **Before** to filter by the date the server stores with the message. See [how dates work](#date-range) below. |
 | Flags | No filter | Choose which flags to check. If you leave a flag out, messages with or without that flag can match. |
 | Search Filters | No filter | Add one or more conditions. Each message must match all of them. |
 | Limit | `50` | Set the maximum number of messages to get per input item. The minimum is `1`. The node uses the first matching UIDs the server returns. |
 | Include Message Parts | Empty | Choose the extra fields you want. See the output table below. |
 | Include All Headers | On | You'll see this when you select **Headers**. Turn it off to choose specific headers. |
 | Headers to Include | Empty | With **Include All Headers** off, enter header names separated by commas, such as `message-id,subject`. |
+
+### Date range
+
+For a standard IMAP date search, the node converts each date and time to UTC. **Since** includes that day. **Before** at midnight UTC excludes that day. For a later **Before** time, the node uses the next day as the cutoff.
+
+For example, to search for March 1, 2024, set **Since** to `2024-03-01T00:00:00Z` and **Before** to `2024-03-02T00:00:00Z`.
+
+If your server supports the IMAP `WITHIN` extension, it can filter by the age of each message in seconds. The time of day then matters.
+
+For an exact time range, start with a wider search that covers all the messages you need. Include **Internal Date** and check `internalDate` in a **Filter** node. Remember that **Limit** applies before this filter.
 
 ### Flags
 
@@ -27,7 +37,7 @@ Choose **Flags → Add Flag**. Turn a flag on to find messages that have it. Tur
 
 ### Search filters
 
-Your mail server runs the search.
+Your mail server runs the search. Text filters ignore letter case.
 
 - To search addresses, use **From Contains**, **To Contains**, **CC Contains** or **BCC Contains**. Some messages have no BCC header.
 - To search the subject, use **Subject Contains**. To search the body, use **Text Contains**.
@@ -47,6 +57,8 @@ Each match includes `uid`, `mailboxPath` and the message envelope if the server 
 | Size | `size` in bytes for the message |
 | Body Structure | `bodyStructure`, a tree showing how the MIME parts fit together |
 | Headers | `headers`, an object with the values the node read from each header, such as `headers["message-id"]` |
+
+When you request text, HTML or attachment details, the node also fetches `bodyStructure`. You may see this field even if you didn't select **Body Structure**. Only parts marked as attachments appear in `attachmentsInfo`. You can download inline files with **Download Attachment → All Attachments → Include Inline Attachments**.
 
 ## Example
 

@@ -34,7 +34,9 @@ If you send several UIDs in one request, you still get one result item.
 
 ## If the move is interrupted
 
-Some servers move messages in several steps. Check both folders before you try again. If the result doesn't show the new UID, search for the message in the destination folder. Use that folder and the UID you find there in later steps.
+If the server doesn't support the IMAP `MOVE` command, the node copies the messages and then deletes the originals. On servers without `UIDPLUS`, that last step can also permanently remove other messages already marked for deletion in the source folder.
+
+Check both folders before you try again. If the result doesn't show the new UID, search for the message in the destination folder. Use that folder and the UID you find there in later steps.
 
 [Organize emails](../../../common-workflows/organize-emails.md) · [Copy across accounts](../../../common-workflows/transfer-between-accounts.md)
 

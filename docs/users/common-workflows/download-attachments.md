@@ -4,11 +4,11 @@
 
 **Get Many → Filter → Download Attachment → Read/Write Files from Disk**
 
-Save one attachment from each matching email. You'll need a folder where n8n can write files. Replace `/tmp/lab/files` with a path that n8n can use on your host or on a persistent volume in your container.
+Save one attachment from each matching email. You'll need a folder where n8n can write files. Replace `/tmp/lab/files` with [an allowed path](README.md#before-you-use-a-file-example) on your host or on a persistent volume in your container.
 
 ## Find messages with attachments
 
-1. Start with a test message you know. In [Email → Get Many](../operations/email/get-many/README.md), choose `INBOX`, select **Include Message Parts → Attachments Info** and set **Limit** to `1`.
+1. In [Email → Get Many](../operations/email/get-many/README.md), choose `INBOX`. Use **Search Filters → UID** to select one test message with an attachment. Select **Include Message Parts → Attachments Info** and set **Limit** to `1`. The limit applies before the **Filter** node checks for files.
 2. Add a **Filter** node. Keep items where the Boolean expression `{{ $json.attachmentsInfo.length > 0 }}` is true.
 3. Connect [Email → Download Attachment](../operations/email/download-attachment/README.md) to the filtered output. Choose the same folder and set **Email UID** to `{{ $json.uid }}`. Leave **All Attachments** off. Set **Attachment Part IDs** to `{{ $json.attachmentsInfo[0].partId }}` to get the first attachment.
 

@@ -18,7 +18,7 @@ Try to reproduce the problem with a **Manual Trigger** and one test message with
 
 | Symptom | What to check |
 | --- | --- |
-| Get Many returns nothing | Remove one filter at a time. Each message must match every filter. **Before** leaves out the day you choose. |
+| Get Many returns nothing | Remove one filter at a time. Each message must match every filter. Check the [date range](operations/email/get-many/README.md#date-range), especially the time and time zone of **Before**. |
 | Read messages are missing | Remove **Is Seen (Read)** to find both read and unread messages. If you add the filter and turn it off, you get only unread messages. |
 | A UID no longer works | Search the same account and folder again. Check whether the message moved or the folder's [UIDVALIDITY](understanding-imap.md#uids-and-uidvalidity) changed. |
 | An attachment is missing | Check **Attachments Info** for this message. To download embedded files, turn on **All Attachments** and **Include Inline Attachments**. |
@@ -40,20 +40,22 @@ Try to reproduce the problem with a **Manual Trigger** and one test message with
 
 ## Enable Debug Mode
 
-Set these environment variables on the n8n instance that runs your workflow. Then restart that instance.
+Set these environment variables where n8n loads the node and runs your workflow. If you use separate workers, apply the settings to the main instance and the workers, then restart them.
 
 ```text
 N8N_NODES_DEBUG_ENABLED=true
 N8N_LOG_LEVEL=debug
 ```
 
-The first setting adds a **Debug Output** branch to the IMAP node. The second turns on detailed IMAP logs. Use a test workflow because the node can report errors through the extra branch in debug mode.
+The first setting adds a **Debug Output** branch to the IMAP node. The second turns on detailed IMAP logs. The **Enable Debug IMAP Logs** switch alone won't turn on these logs.
+
+Use a test workflow. In debug mode, a failed operation can report an error on **Debug Output** while the workflow still shows a successful run.
 
 ## Getting Debug Information
 
-1. Open the IMAP node and choose **Log as Text** or **Log as JSON** under **Output Formats**.
+1. Open the IMAP node. Under **Output Formats**, choose **Log as Text**, **Log as JSON** or both. Both are on by default.
 2. Run the simplest workflow that still shows the problem.
-3. Open **Debug Output** and look for `logAsText`, `logAsJson` and any `error` details. If you use **Continue On Fail**, check each output item too.
+3. Open **Debug Output** and look for `logAsText`, `logAsJson` and any `error` details. If **Settings → On Error** lets the workflow continue, check the individual items and any error output too. Older n8n versions call this **Continue On Fail**.
 4. When you have the logs you need, restore your usual environment settings and restart n8n.
 
 ## Reporting Issues

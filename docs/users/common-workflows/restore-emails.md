@@ -4,7 +4,7 @@
 
 **Read metadata → Extract From JSON → Read EML → Edit Fields → Append Email**
 
-Start with one message from the [archive example](archive-emails.md). Pick a test folder such as `Archive` and check whether it already contains a copy.
+Start with one message from the [archive example](archive-emails.md). Use the [same file location](README.md#before-you-use-a-file-example) you used for the export. Pick an existing test folder such as `Archive` and check whether it already contains a copy.
 
 ## Restore a matching EML and JSON pair
 
@@ -23,7 +23,7 @@ Start with one message from the [archive example](archive-emails.md). Pick a tes
    - Set **Destination Mailbox** to `Archive` and **Input Format** to **Binary File**.
    - Enter `data` in **Input Binary Field**. Choose **Original Internal Date** for **Internal Date**.
    - Under **Flags**, add **Preserve Original Flags → Standard Flags and Custom Keywords** if your server accepts those keywords. If it limits the keywords you can use, choose **Standard Flags**.
-   - Leave **Mark as Draft** off.
+   - Leave **Mark as Draft** off for a regular message. To restore a draft, turn it on. The node never copies the original Draft flag automatically.
 
 ## Restore an EML file alone
 
