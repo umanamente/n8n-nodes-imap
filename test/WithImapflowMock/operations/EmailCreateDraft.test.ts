@@ -91,7 +91,8 @@ describe('EmailCreateDraft', () => {
       expect(mockImapflow.append).toHaveBeenCalledWith(
         'INBOX',
         expect.any(String), // Just verify it's a string, not the specific content
-        ["\\Draft"]
+        ["\\Draft"],
+        undefined
       );
     });
 
@@ -107,6 +108,9 @@ This is a test RFC822 formatted email.`;
         destinationMailbox: { value: 'INBOX' },
         inputFormat: 'rfc822',
         rfc822: rfc822Content,
+        markAsDraft: true,
+        useDateHeaderAsInternalDate: false,
+        internalDate: '',
       };
       const context = createNodeParametersCheckerMock(createDraftOperation.parameters, paramValues);
       
@@ -138,7 +142,8 @@ This is a test RFC822 formatted email.`;
       expect(mockImapflow.append).toHaveBeenCalledWith(
         'INBOX',
         rfc822Content,
-        ["\\Draft"]
+        ["\\Draft"],
+        undefined
       );
     });
 
@@ -208,7 +213,8 @@ This is a test RFC822 formatted email.`;
       expect(mockImapflow.append).toHaveBeenCalledWith(
         'INBOX',
         expect.any(String),
-        ["\\Draft"]
+        ["\\Draft"],
+        undefined
       );
     });
 
@@ -218,6 +224,9 @@ This is a test RFC822 formatted email.`;
         destinationMailbox: { value: 'INBOX' },
         inputFormat: 'rfc822',
         rfc822: 'Subject: Test\n\nTest content',
+        markAsDraft: true,
+        useDateHeaderAsInternalDate: false,
+        internalDate: '',
       };
       const context = createNodeParametersCheckerMock(createDraftOperation.parameters, paramValues);
       
@@ -240,7 +249,8 @@ This is a test RFC822 formatted email.`;
       expect(mockImapflow.append).toHaveBeenCalledWith(
         'INBOX',
         'Subject: Test\n\nTest content',
-        ["\\Draft"]
+        ["\\Draft"],
+        undefined
       );
     });
 
@@ -463,6 +473,108 @@ This is a test RFC822 formatted email.`;
       expect(mockImapflow.append).not.toHaveBeenCalled();
     });
     
+    it('should append without the draft flag and with an explicit internal date', async () => {
+      const rfc822Content = 'From: sender@example.com\nSubject: Moved mail\n\nBody';
+      const paramValues = {
+        destinationMailbox: { value: 'INBOX' },
+        inputFormat: 'rfc822',
+        rfc822: rfc822Content,
+        markAsDraft: false,
+        useDateHeaderAsInternalDate: false,
+        internalDate: '2026-12-01T10:30:00.000Z',
+      };
+      const context = createNodeParametersCheckerMock(createDraftOperation.parameters, paramValues);
+      mockImapflow.append = jest.fn().mockResolvedValue({ uid: '999', path: 'INBOX' });
+
+      await createDraftOperation.executeImapAction(
+        context as IExecuteFunctions,
+        context.logger!,
+        ITEM_INDEX,
+        mockImapflow
+      );
+
+      expect(mockImapflow.append).toHaveBeenCalledWith(
+        'INBOX',
+        rfc822Content,
+        [],
+        new Date('2026-12-01T10:30:00.000Z')
+      );
+    });
+
+    it('should use the Date header as internal date when requested', async () => {
+      const rfc822Content = 'From: sender@example.com\nDate: Mon, 01 Dec 2026 10:30:00 +0000\nSubject: Moved mail\n\nBody with a later line\nDate: not a header';
+      const paramValues = {
+        destinationMailbox: { value: 'INBOX' },
+        inputFormat: 'rfc822',
+        rfc822: rfc822Content,
+        markAsDraft: false,
+        useDateHeaderAsInternalDate: true,
+        internalDate: '',
+      };
+      const context = createNodeParametersCheckerMock(createDraftOperation.parameters, paramValues);
+      mockImapflow.append = jest.fn().mockResolvedValue({ uid: '1000', path: 'INBOX' });
+
+      await createDraftOperation.executeImapAction(
+        context as IExecuteFunctions,
+        context.logger!,
+        ITEM_INDEX,
+        mockImapflow
+      );
+
+      expect(mockImapflow.append).toHaveBeenCalledWith(
+        'INBOX',
+        rfc822Content,
+        [],
+        new Date('2026-12-01T10:30:00.000Z')
+      );
+    });
+
+    it('should reject an invalid internal date', async () => {
+      const paramValues = {
+        destinationMailbox: { value: 'INBOX' },
+        inputFormat: 'rfc822',
+        rfc822: 'Subject: Test\n\nTest content',
+        markAsDraft: true,
+        useDateHeaderAsInternalDate: false,
+        internalDate: 'not-a-date',
+      };
+      const context = createNodeParametersCheckerMock(createDraftOperation.parameters, paramValues);
+      mockImapflow.append = jest.fn();
+
+      await expect(
+        createDraftOperation.executeImapAction(
+          context as IExecuteFunctions,
+          context.logger!,
+          ITEM_INDEX,
+          mockImapflow
+        )
+      ).rejects.toThrow('Invalid internal date');
+      expect(mockImapflow.append).not.toHaveBeenCalled();
+    });
+
+    it('should reject Date header mode when the email has no Date header', async () => {
+      const paramValues = {
+        destinationMailbox: { value: 'INBOX' },
+        inputFormat: 'rfc822',
+        rfc822: 'Subject: Test\n\nTest content',
+        markAsDraft: true,
+        useDateHeaderAsInternalDate: true,
+        internalDate: '',
+      };
+      const context = createNodeParametersCheckerMock(createDraftOperation.parameters, paramValues);
+      mockImapflow.append = jest.fn();
+
+      await expect(
+        createDraftOperation.executeImapAction(
+          context as IExecuteFunctions,
+          context.logger!,
+          ITEM_INDEX,
+          mockImapflow
+        )
+      ).rejects.toThrow('no Date header');
+      expect(mockImapflow.append).not.toHaveBeenCalled();
+    });
+
   }); // end executeImapAction - basic functionality
 
 }); // end EmailCreateDraft
