@@ -2,17 +2,17 @@
 
 # Mailbox → Get Quota
 
-Check how much storage the account has used. One input item requests the quota that applies to one folder. Several folders can share the same quota.
+Check how much storage you've used and how much your provider allows. This limit is your quota. Each input item checks the quota for one folder. Several folders can share a quota.
 
 ## Parameters
 
 | Parameter | Default | How to use it |
 | --- | --- | --- |
-| Mailbox | `INBOX` | Start with the inbox for account-wide storage. Select a different path if your provider sets per-folder limits. |
+| Mailbox | `INBOX` | Start with the inbox to check storage for the whole account. If your provider sets a limit for each folder, choose the folder you want to check. |
 
 ## Example
 
-Run **Mailbox → Get Quota** once with **Mailbox** set to `INBOX`. Here the server reports 1 KiB used out of 100 MiB.
+Set **Mailbox** to `INBOX` and run **Mailbox → Get Quota** once. In this example, the account has used 1 KiB of its 100 MiB limit.
 
 ```json
 {
@@ -26,11 +26,15 @@ Run **Mailbox → Get Quota** once with **Mailbox** set to `INBOX`. Here the ser
 }
 ```
 
-`storage.usage` and `storage.limit` are bytes. The displayed percentage is rounded. For an alert, compare the numeric values. For example, `{{ $json.storage.usage >= $json.storage.limit * 0.9 }}` evaluates to `false` here. Use this expression only when both numbers exist and the limit is positive.
+The node reports `storage.usage` and `storage.limit` in bytes. It rounds the percentage, so even a folder with mail can show 0%.
+
+For an alert at 90%, compare the two numbers with `{{ $json.storage.usage >= $json.storage.limit * 0.9 }}`. The result here is `false`. Only use this expression if both numbers are present and the limit is greater than zero.
 
 ## If the output is empty
 
-A server without IMAP QUOTA support or a failed quota request can produce zero items. A response can also contain a path without storage figures. Treat the quota as unknown in either case. Check support with the provider and use [Get Status](../get-status/README.md) separately for message counts.
+You may get no items if the server doesn't support IMAP QUOTA or if the request fails. You may also get a folder path without any storage figures. In both cases, you don't know how much storage is available.
+
+Ask your provider if the server supports quotas. To check message counts separately, use [Get Status](../get-status/README.md).
 
 [Monitor mailboxes](../../../common-workflows/monitor-mailboxes.md) · [IMAP QUOTA extension](https://www.rfc-editor.org/rfc/rfc9208.html)
 

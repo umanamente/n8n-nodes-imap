@@ -4,13 +4,13 @@
 
 **Get Many → Filter → Download Attachment → Read/Write Files from Disk**
 
-Save one attachment from each matching email. The disk example assumes a writable directory available to n8n. Replace `/tmp/lab/files` with an allowed path on your host or persistent container volume.
+Save one attachment from each matching email. You'll need a folder where n8n can write files. Replace `/tmp/lab/files` with a path that n8n can use on your host or on a persistent volume in your container.
 
 ## Find messages with attachments
 
-1. Use [Email → Get Many](../operations/email/get-many/README.md) in `INBOX` with **Include Message Parts → Attachments Info**. Start with **Limit** set to `1` and a known test message.
-2. In a Filter node, keep items where the Boolean expression `{{ $json.attachmentsInfo.length > 0 }}` is true.
-3. Connect [Email → Download Attachment](../operations/email/download-attachment/README.md) to that output. Use the same mailbox and **Email UID** `{{ $json.uid }}`. Set **Attachment Part IDs** to `{{ $json.attachmentsInfo[0].partId }}` with **All Attachments** off.
+1. Start with a test message you know. In [Email → Get Many](../operations/email/get-many/README.md), choose `INBOX`, select **Include Message Parts → Attachments Info** and set **Limit** to `1`.
+2. Add a **Filter** node. Keep items where the Boolean expression `{{ $json.attachmentsInfo.length > 0 }}` is true.
+3. Connect [Email → Download Attachment](../operations/email/download-attachment/README.md) to the filtered output. Choose the same folder and set **Email UID** to `{{ $json.uid }}`. Leave **All Attachments** off. Set **Attachment Part IDs** to `{{ $json.attachmentsInfo[0].partId }}` to get the first attachment.
 
 ## Save the file
 
@@ -21,12 +21,14 @@ Choose **Write File to Disk** in [Read/Write Files from Disk](https://docs.n8n.i
 | File Path and Name | `/tmp/lab/files/invoice.txt` |
 | Input Binary Field | `{{ $json.attachments[0].binaryFieldName }}` |
 
-For a message with one `invoice.txt` file in MIME part `2`, the expression selects `attachment_0`. Verify the saved bytes against the input file. This fixed path is for a single test. Use unique names for multiple messages and avoid using untrusted attachment names as paths.
+Suppose the message has one file named `invoice.txt` in MIME part `2`. The expression selects `attachment_0`. Compare the saved file with the original byte for byte.
+
+Use this fixed path for one test only. Choose a unique file name for each download. Avoid using file names from incoming email directly as paths, since the sender controls those names.
 
 ## More than one attachment
 
-Enable **All Attachments** to get all matching files on one item. Each entry in `attachments` points to a separate binary field. To save all files, iterate over the entries while keeping the corresponding binary data. Use the current entry's `binaryFieldName` for each write.
+Turn on **All Attachments** to get all matching files in one item. Each entry in `attachments` points to its own binary field. Loop over the entries and keep the matching binary data with each one. Use the current entry's `binaryFieldName` when you save the file.
 
-For embedded images, enable **Include Inline Attachments**. Skip the initial metadata filter for inline-only messages because `attachmentsInfo` lists parts marked as attachments. Check the resulting `attachments` array before saving.
+For embedded images, turn on **Include Inline Attachments**. Skip the first filter if some messages have only inline files. The filter checks `attachmentsInfo`, which lists only parts marked as attachments. Check the `attachments` array from the download before you save any files.
 
 [Best practices](../best-practices.md) · [Troubleshooting](../troubleshooting.md)

@@ -4,30 +4,43 @@
 
 **Read metadata → Extract From JSON → Read EML → Edit Fields → Append Email**
 
-Restore one message from the [archive example](archive-emails.md). Use a test destination such as `Archive` and check it for previous copies before starting.
+Start with one message from the [archive example](archive-emails.md). Pick a test folder such as `Archive` and check whether it already contains a copy.
 
 ## Restore a matching EML and JSON pair
 
-1. In [Read/Write Files from Disk](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.readwritefile/), choose **Read File(s) From Disk**. Set **File(s) Selector** to `/tmp/lab/files/invoices-1.json`. Use binary field `data`.
-2. Add **Extract from File → Extract From JSON** and name the node `Metadata`. Set **Input Binary Field** and **Destination Output Field** to `data`. Check that `data.uid` matches the file you plan to restore.
-3. Read `/tmp/lab/files/invoices-1.eml` with a second **Read File(s) From Disk** node. Keep its binary output in `data`.
-4. In **Edit Fields (Set)**, enable **Include Other Input Fields**. Add these two fields with expressions. Confirm the output still has the EML under **Binary → data**.
+1. Open [Read/Write Files from Disk](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.readwritefile/) and choose **Read File(s) From Disk**. Set **File(s) Selector** to `/tmp/lab/files/invoices-1.json`. Read the file into the binary field `data`.
+2. Add **Extract from File → Extract From JSON**. Name this node `Metadata` so the expressions below can find it. Set both **Input Binary Field** and **Destination Output Field** to `data`. Check that `data.uid` matches the message you want to restore.
+3. Add a second **Read File(s) From Disk** node. Read `/tmp/lab/files/invoices-1.eml` and keep the binary file in `data`.
+4. In **Edit Fields (Set)**, turn on **Include Other Input Fields**. Add the two fields below. Run the step and check that you can still see the EML file under **Binary → data**.
 
 | Field | Type | Expression |
 | --- | --- | --- |
 | `internalDate` | String | `{{ $('Metadata').item.json.data.internalDate }}` |
 | `flags` | Array | `{{ $('Metadata').item.json.data.flags }}` |
 
-5. In [Append Email](../operations/email/append-email/README.md), choose `Archive`, **Binary File**, `data` and **Original Internal Date**. Under **Flags**, add **Preserve Original Flags → Standard Flags and Custom Keywords** if supported, or choose **Standard Flags** for a server with restricted keywords. Leave **Mark as Draft** off.
+5. Add [Append Email](../operations/email/append-email/README.md) and choose the settings below.
+
+   - Set **Destination Mailbox** to `Archive` and **Input Format** to **Binary File**.
+   - Enter `data` in **Input Binary Field**. Choose **Original Internal Date** for **Internal Date**.
+   - Under **Flags**, add **Preserve Original Flags → Standard Flags and Custom Keywords** if your server accepts those keywords. If it limits the keywords you can use, choose **Standard Flags**.
+   - Leave **Mark as Draft** off.
 
 ## Restore an EML file alone
 
-Read the EML as in step 3 and connect it directly to **Append Email**. Leave **Flags** empty. Choose **Date Header** for the sender's timestamp or **Server Time** for the time of import. For a missing header, choose a known **Custom Date** or explicitly allow **Use Server Time**.
+Read the EML file as in step 3. Connect the file reader directly to **Append Email** and leave **Flags** empty. Choose which date to use.
+
+- **Date Header** uses the time the sender put in the message.
+- **Server Time** uses the time you import the message.
+
+If the header is missing, you can enter a known **Custom Date**. You can also keep **Date Header** and set **If Date Is Missing** to **Use Server Time**.
 
 ## Check the result
 
-Read the destination with **Get Many → Include Message Parts → Internal Date** and **Flags**. The archived example uses `08:10:00Z` as the receipt time on March 1, 2024. The header `Thu, 29 Feb 2024 23:45:00 -0800` yields `07:45:00Z` on March 1 instead. Check that the date matches your chosen source.
+Run **Get Many** in the destination folder. Under **Include Message Parts**, select **Internal Date** and **Flags**. Check the flags and compare the stored time with the date source you chose.
 
-For multiple messages, pair each file by its archive key before appending. Independent wildcard reads can produce different orders or extra items. Rerunning a restore creates additional copies.
+- The archive example shows that the message arrived at `08:10:00Z` on March 1, 2024.
+- The sender's header says `Thu, 29 Feb 2024 23:45:00 -0800`. In UTC, that's `07:45:00Z` on March 1.
+
+If you're restoring several messages, pair each EML file with its matching JSON file first. Match them by file name, including the UID. Two separate wildcard searches can return files in different orders or include extra files. Running the restore again creates more copies.
 
 [Best practices](../best-practices.md) · [Troubleshooting](../troubleshooting.md)

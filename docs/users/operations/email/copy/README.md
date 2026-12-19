@@ -2,21 +2,24 @@
 
 # Email → Copy
 
-Make an additional copy of messages in an existing folder of the same account. The originals stay in their source folder.
+Copy one or more messages to an existing folder in the same account. The originals stay in their folder.
 
 ## Parameters
 
 | Parameter | Default | How to use it |
 | --- | --- | --- |
-| Source Mailbox | `INBOX` | Select the folder that owns the source UIDs. |
-| Email UID | Empty | Enter a UID, a comma-separated list, or an expression from [Get Many](../get-many/README.md). |
-| Destination Mailbox | `INBOX` | Select the target folder. Check this value to avoid copying into the source folder. |
+| Source Mailbox | `INBOX` | Choose the folder where you found the message IDs (UIDs). |
+| Email UID | Empty | Enter one UID, a list of UIDs separated by commas, or an expression that uses the result of [Get Many](../get-many/README.md). |
+| Destination Mailbox | `INBOX` | Choose where to put the copies. Check that you haven't selected the source folder by mistake. |
 
 ## Example
 
-For a disposable test, create an empty `Sandbox` folder. Select one message in `INBOX` using **Get Many**. Connect **Copy**, set **Source Mailbox** to `INBOX`, **Email UID** to `{{ $json.uid }}` and **Destination Mailbox** to `Sandbox`.
+1. Create an empty folder called `Sandbox` for this test.
+2. Use **Get Many** to select one message in `INBOX`.
+3. Connect **Copy** and set **Source Mailbox** to `INBOX`.
+4. Set **Email UID** to `{{ $json.uid }}` and **Destination Mailbox** to `Sandbox`. Run the node once.
 
-One request returns one result item. For a server that returns UID information, the result can include these fields.
+Each request returns one item. If your server returns UIDs, the result can look like this.
 
 ```json
 {
@@ -26,11 +29,13 @@ One request returns one result item. For a server that returns UID information, 
 }
 ```
 
-The keys in `uidMap` identify source messages and the values identify their new copies. UID numbers can coincide across folders. The server may provide the destination `uidValidity` as a string. Confirm that both folders contain the message.
+In `uidMap`, each key is the original message's UID. Its value is the copy's UID. In this example, both folders use the same number for different copies. The server may also return the destination folder's `uidValidity` as a string.
+
+Check that you can find the message in both folders.
 
 ## If no UID mapping is returned
 
-Use **Get Many** on the destination to locate the copy. Repeating the operation can create duplicates. Check write access and available storage if the server refuses the request.
+Search the destination folder with **Get Many** before you try again. Running **Copy** twice can create duplicates. If the server rejects the request, check that you can write to the folder and have enough storage space.
 
 [Move](../move/README.md) · [Copy between accounts](../../../common-workflows/transfer-between-accounts.md)
 

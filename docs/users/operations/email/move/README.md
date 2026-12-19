@@ -2,21 +2,23 @@
 
 # Email → Move
 
-File one or more messages in another folder on the same account. A successful move removes the selected messages from the source. For an additional copy, use [Copy](../copy/README.md).
+Move one or more messages to another folder in the same account. After the move, the messages leave the original folder. To keep them in both folders, use [Copy](../copy/README.md).
 
 ## Parameters
 
 | Parameter | Default | How to use it |
 | --- | --- | --- |
-| Source Mailbox | `INBOX` | Folder in which you obtained the UIDs. |
-| Email UID | Empty | One UID or a comma-separated list of UIDs in the source folder. |
-| Destination Mailbox | `INBOX` | Select a different, existing folder on this account. |
+| Source Mailbox | `INBOX` | Choose the folder where you found the UIDs. |
+| Email UID | Empty | Enter one UID from the source folder or separate several UIDs with commas. |
+| Destination Mailbox | `INBOX` | Choose another folder that already exists in this account. |
 
 ## Example
 
-Find an invoice with [Get Many](../get-many/README.md) in `INBOX`. Inspect the match, then choose `INBOX` as **Source Mailbox**, `{{ $json.uid }}` as **Email UID** and `Invoices` as **Destination Mailbox**. Run once per matching item.
+1. Find an invoice in `INBOX` with [Get Many](../get-many/README.md). Check that it's the message you want to move.
+2. Set **Source Mailbox** to `INBOX` and **Email UID** to `{{ $json.uid }}`.
+3. Choose `Invoices` as the **Destination Mailbox**. Run **Move** once for each match.
 
-A server that supplies UID mappings can return the following fields.
+If your server returns the old and new UIDs, you'll see a result like this.
 
 ```json
 {
@@ -26,11 +28,13 @@ A server that supplies UID mappings can return the following fields.
 }
 ```
 
-The key in `uidMap` is the source UID. The value is the destination UID. Here both folders happened to assign the same number. The server can also supply `uidValidity` for the destination. A single request with several UIDs yields one result item.
+In `uidMap`, the key is the UID in the original folder. The value is the UID in the new folder. In this example, both folders happened to use the same number. The server may also return `uidValidity` for the new folder.
+
+If you send several UIDs in one request, you still get one result item.
 
 ## If the move is interrupted
 
-Check both folders before retrying. A server may implement movement through several steps. If the mapping is absent, search the destination for the moved message. Use the destination folder and its current UID for subsequent operations.
+Some servers move messages in several steps. Check both folders before you try again. If the result doesn't show the new UID, search for the message in the destination folder. Use that folder and the UID you find there in later steps.
 
 [Organize emails](../../../common-workflows/organize-emails.md) · [Copy across accounts](../../../common-workflows/transfer-between-accounts.md)
 

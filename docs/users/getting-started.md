@@ -2,42 +2,48 @@
 
 # Getting started
 
-List folders and inspect one message in a self-hosted n8n instance. Have your provider's IMAP connection settings and a mailbox containing a test message ready.
+In this guide, you'll connect your email account to self-hosted n8n, list your folders and check one message. Before you start, get the IMAP settings from your email provider and put a test message in a folder.
 
 ## Install the community package
 
-1. As an instance owner or administrator, open **Instance settings → Community nodes** and select **Install**.
-2. Enter `n8n-nodes-imap` for the stable package. Check the package name, review the community node notice and complete installation.
-3. Create a workflow with a **Manual Trigger**. Add the **IMAP** action node.
+1. Sign in to n8n as the owner or an administrator. Open **Instance settings → Community nodes** and select **Install**.
+2. Enter `n8n-nodes-imap` for the stable version. Check the package name, read the notice and select **Install**.
+3. Create a workflow with a **Manual Trigger** and connect it to the **IMAP** action node.
 
-See [n8n's installation guide](https://docs.n8n.io/integrations/community-nodes/installation-and-management/gui-installation/) for instance requirements and [the project overview](../../README.md#installation) for release channels.
+See [n8n's installation guide](https://docs.n8n.io/integrations/community-nodes/installation-and-management/gui-installation/) for the requirements. You can also find the stable package name in the [project README](../../README.md#installation).
 
 ## Configure credentials
 
-Set **Credential Type** to **IMAP** and create a credential. Use your provider's documented settings. The examples below describe the node's controls.
+Set **Credential Type** to **IMAP** and create a new credential. Enter the settings your email provider gives you.
 
 | Field | What to enter |
 | --- | --- |
-| User | IMAP login, often the full email address. |
-| Password | Account or app password supplied for IMAP access. |
-| Host | IMAP host name from the provider. |
-| Port | Defaults to `993` for a connection secured from the start. |
-| SSL/TLS | On by default. With a STARTTLS endpoint, turn this off and use the provider's port, commonly `143`. |
-| Use STARTTLS | Visible with SSL/TLS off. **Always** requires a successful upgrade. **If Supported (default)** can continue without encryption if the server lacks STARTTLS. **Never (not recommended)** disables the upgrade. |
-| Allow Self-Signed Certificates | Off by default. Keep certificate verification enabled for normal use. |
+| User | Your IMAP username, usually your full email address. |
+| Password | Your account password or an app password for IMAP. |
+| Host | The address of your provider's IMAP server. |
+| Port | The default is `993` for a connection that uses encryption from the start. |
+| SSL/TLS | On by default. If your provider uses STARTTLS, turn this off and enter the port they specify, usually `143`. |
+| Use STARTTLS | You'll see this setting when SSL/TLS is off. **Always** stops the connection if the server can't switch to encryption. **If Supported (default)** can continue without encryption if the server doesn't support STARTTLS. **Never (not recommended)** skips the switch. |
+| Allow Self-Signed Certificates | Off by default. For normal use, leave it off so n8n checks the server's certificate. |
 
-Prefer a provider-supported encrypted endpoint. See [TLS for mail access](https://www.rfc-editor.org/rfc/rfc8314.html). Store passwords in n8n credentials. This node uses username and password authentication. If the provider requires OAuth2 exclusively, these credentials cannot authenticate.
+Choose an encrypted connection that your provider supports. See [TLS for mail access](https://www.rfc-editor.org/rfc/rfc8314.html). Save your password in n8n credentials. This node uses a username and password. It can't sign in if your provider only accepts OAuth2.
 
-To reuse a saved core credential, select **N8N IMAP Trigger Node** under **Credential Type**, then choose your existing [IMAP credential](https://docs.n8n.io/integrations/builtin/credentials/imap/).
+Already using the built-in **Email Trigger (IMAP)** node? Set **Credential Type** to **N8N IMAP Trigger Node** and select your saved [IMAP credential](https://docs.n8n.io/integrations/builtin/credentials/imap/).
 
 ## List folders
 
-Set **Resource** to **Mailbox** and **Operation** to [Get Many](operations/mailbox/get-many/README.md). Leave **Include Status Fields** empty. Execute the node. Each item should contain a folder `name` and its full `path`. Locate `INBOX` or another folder containing your test message.
+1. Set **Resource** to **Mailbox** and **Operation** to [Get Many](operations/mailbox/get-many/README.md).
+2. Leave **Include Status Fields** empty and run the node.
+3. Find `INBOX` or the folder with your test message. Each result shows the folder's `name` and full `path`.
 
 ## Inspect one message
 
-In the same IMAP node, change **Resource** to **Email** and choose [Get Many](operations/email/get-many/README.md). Select the folder, set **Limit** to `1` and leave the filters empty. Execute again.
+1. In the same IMAP node, change **Resource** to **Email** and choose [Get Many](operations/email/get-many/README.md).
+2. Select the folder with your test message.
+3. Set **Limit** to `1`, leave the filters empty and run the node again.
 
-Expect one item with `mailboxPath`, `uid` and an `envelope`. If the folder is empty you get zero items. A direct connection from a folder listing would run the search once for each folder item, so for this first search keep the Manual Trigger as the input.
+You should see one item with `mailboxPath`, `uid` and an `envelope` with details about the message. An empty folder returns no items.
+
+Keep the Manual Trigger connected directly to the IMAP node for this first search. If you feed the folder list into a search, n8n runs the search once for each folder in the list.
 
 [Choose a workflow](common-workflows/README.md) · [Understand message identifiers](understanding-imap.md) · [Troubleshooting](troubleshooting.md)

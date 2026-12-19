@@ -2,51 +2,61 @@
 
 # Email → Get Many
 
-Search one folder and return one item per matching message. Use this operation to get UIDs for later steps. Start with only the envelope, then add content as needed.
+Find messages in one folder. Each match gives you one item with a UID you can use in later steps. Start with the message summary (the envelope). Add the body or other details when you need them.
 
 ## Parameters
 
 | Parameter | Default | How to use it |
 | --- | --- | --- |
-| Mailbox | `INBOX` | Select the folder whose UIDs you need. |
-| Date Range | Unrestricted | Set **Since** for an inclusive start day and **Before** for an exclusive end day. IMAP searches the internal date at day precision. |
-| Flags | No filter | Add each required message state. An omitted flag allows either state. |
-| Search Filters | No filter | Add one or more conditions. Messages must satisfy all of them. |
-| Limit | `50` | Maximum number fetched per input, minimum `1`. The node takes the first matching UIDs returned by the server. |
-| Include Message Parts | Empty | Request optional fields described below. |
-| Include All Headers | On | Appears when **Headers** is selected. Turn off to choose specific headers. |
-| Headers to Include | Empty | When **Include All Headers** is off, enter comma-separated names such as `message-id,subject`. |
+| Mailbox | `INBOX` | Choose the folder to search. The UIDs you get belong to that folder. |
+| Date Range | Unrestricted | The server checks the message's internal date by whole days. **Since** includes the day you choose. **Before** leaves that day out. |
+| Flags | No filter | Choose which flags to check. If you leave a flag out, messages with or without that flag can match. |
+| Search Filters | No filter | Add one or more conditions. Each message must match all of them. |
+| Limit | `50` | Set the maximum number of messages to get per input item. The minimum is `1`. The node uses the first matching UIDs the server returns. |
+| Include Message Parts | Empty | Choose the extra fields you want. See the output table below. |
+| Include All Headers | On | You'll see this when you select **Headers**. Turn it off to choose specific headers. |
+| Headers to Include | Empty | With **Include All Headers** off, enter header names separated by commas, such as `message-id,subject`. |
 
 ### Flags
 
-Under **Flags → Add Flag**, turn a condition on to require a state or off to exclude it. For unread mail, explicitly add **Is Seen (Read)** and leave it off.
+Choose **Flags → Add Flag**. Turn a flag on to find messages that have it. Turn it off to find messages without it. For example, to find only unread mail, add **Is Seen (Read)** and leave it off.
 
-- **Is Answered**, **Is Deleted**, **Is Draft** and **Is Seen (Read)** start off when added.
-- **Is Flagged** and **Is Recent** start on. Recent depends on the server and session.
-- **Custom Flag (Set)** and **Custom Flag (Not Set)** each take one keyword such as `Reviewed`.
+- **Is Answered**, **Is Deleted**, **Is Draft** and **Is Seen (Read)** are off when you add them.
+- **Is Flagged** and **Is Recent** start on. Which messages count as recent depends on the server and your session.
+- For **Custom Flag (Set)** or **Custom Flag (Not Set)**, enter one keyword such as `Reviewed`.
 
 ### Search filters
 
-Use **From Contains**, **To Contains**, **CC Contains** or **BCC Contains** to search address fields. A message may lack a BCC header. **Subject Contains** searches the subject and **Text Contains** searches the body. Use **UID** for a single UID or a comma-separated list from this mailbox. The server performs the search.
+Your mail server runs the search.
+
+- To search addresses, use **From Contains**, **To Contains**, **CC Contains** or **BCC Contains**. Some messages have no BCC header.
+- To search the subject, use **Subject Contains**. To search the body, use **Text Contains**.
+- To look up specific messages, enter one UID or a list of UIDs separated by commas in **UID**. Use UIDs from the folder you're searching.
 
 ## Output
 
-Each matching item includes `uid`, `mailboxPath` and the message envelope when supplied. For example, `envelope.subject` is the subject and `envelope.from` contains sender details. With zero matches the operation returns zero items.
+Each match includes `uid`, `mailboxPath` and the message envelope if the server provides it. For example, `envelope.subject` is the subject line and `envelope.from` tells you who sent the message. If nothing matches, you get no items.
 
 | Include Message Parts | Additional output |
 | --- | --- |
-| Text Content | `textContent`, or `null` if a plain text part is unavailable |
-| HTML Content | `htmlContent`, or `null` if an HTML part is unavailable |
-| Attachments Info | `attachmentsInfo` with MIME part IDs, file names when available and metadata for attachment parts |
-| Flags | `flags` array with system flags and server keywords |
+| Text Content | `textContent`, or `null` if the message has no plain text part |
+| HTML Content | `htmlContent`, or `null` if the message has no HTML part |
+| Attachments Info | `attachmentsInfo` with MIME part IDs, file names when available and other details about each attachment |
+| Flags | `flags`, a list of standard flags and keywords on the server |
 | Internal Date | `internalDate` in UTC or `null` when unavailable |
 | Size | `size` in bytes for the message |
-| Body Structure | `bodyStructure` describing the MIME tree |
-| Headers | `headers` object with parsed values, such as `headers["message-id"]` |
+| Body Structure | `bodyStructure`, a tree showing how the MIME parts fit together |
+| Headers | `headers`, an object with the values the node read from each header, such as `headers["message-id"]` |
 
 ## Example
 
-In `INBOX`, add **Flags → Is Seen (Read)** and set it to off. Set **Search Filters → Subject Contains** to `Invoice` and **Limit** to `10`. Select **Internal Date** and **Attachments Info**. An unread invoice can return these fields.
+To find up to ten unread invoices, use these settings.
+
+1. Choose `INBOX`, add **Flags → Is Seen (Read)** and leave it off.
+2. Set **Search Filters → Subject Contains** to `Invoice` and **Limit** to `10`.
+3. Under **Include Message Parts**, select **Internal Date** and **Attachments Info**.
+
+Here's one message that matches the search.
 
 ```json
 {
@@ -62,7 +72,9 @@ Use `{{ $json.uid }}` in [Download as EML](../download-as-eml/README.md) or [Dow
 
 ## If results are unexpected
 
-Remove filters one at a time, check the folder and allow for day boundaries. **Limit** applies after the server search. Repeating an unchanged search can return the same items. Narrow a large search before selecting body parts.
+Check the folder and the start and end days. Remove filters one at a time to see which one affects the results.
+
+The node applies **Limit** after the server finishes the search. Running the same search again can give you the same messages. If many messages match, narrow the search before you request their contents.
 
 [Process unread emails](../../../common-workflows/process-unread-emails.md) · [Organize emails](../../../common-workflows/organize-emails.md)
 

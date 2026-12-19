@@ -2,59 +2,70 @@
 
 # Understanding IMAP
 
-IMAP lets a workflow inspect and change mail stored on a server. SMTP handles sending. Saving a draft or appending an EML file places a message in a mailbox without delivering it to recipients.
+IMAP lets your workflow read and change email on a mail server. SMTP sends email. Saving a draft or adding an EML file to a folder doesn't send it to anyone.
 
 ## Accounts and mailboxes
 
-Credentials select an account. A mailbox is a folder within it. Names such as `Drafts`, `Sent` and `Trash` vary by provider and language. A nested folder named `2024` might have a path such as `Invoices/2024` or `Invoices.2024`. Use the full `path` returned by [Mailbox → Get Many](operations/mailbox/get-many/README.md).
+Your credentials tell n8n which email account to use. A mailbox is a folder in that account. The names of folders like `Drafts`, `Sent` and `Trash` depend on your provider and language.
+
+For example, a folder named `2024` inside Invoices might have the path `Invoices/2024` or `Invoices.2024`. Use the full `path` from [Mailbox → Get Many](operations/mailbox/get-many/README.md).
 
 ## UIDs and UIDVALIDITY
 
-A UID identifies a message within a mailbox for as long as its UIDVALIDITY stays the same. A sequence number (`seq`) can change as other messages are removed.
+A UID is the number that identifies a message in one folder. The server also gives that folder a value called UIDVALIDITY. A saved UID identifies the same message in that folder as long as UIDVALIDITY stays the same.
 
-For a durable processing record, keep the account identifier, mailbox path, `uidValidity` and `uid` together. Get `uidValidity` from [Get Status](operations/mailbox/get-status/README.md). If it changes, refresh the folder listing and rebuild your UID lookup before resuming. Keep large identifiers in their returned string form.
+A sequence number (`seq`) tells you the message's position in the folder. It can change when someone removes other messages.
 
-For example, UID `1` in `INBOX` and UID `1` in `Archive` can refer to unrelated messages. After copying, use the destination UID from the result or locate the copy in that folder. The `Message-ID` header can help with verification, but copies can share it and some messages lack it.
+To keep track of messages between runs, save the account ID, full folder path, `uidValidity` and `uid` together. You can get `uidValidity` from [Get Status](operations/mailbox/get-status/README.md). Keep large IDs as strings when the node returns them that way.
+
+If UIDVALIDITY changes, stop using the old UIDs. List the folder's messages again and rebuild your list of UIDs before you continue.
+
+For example, UID `1` in `INBOX` and UID `1` in `Archive` can refer to completely different messages. After you copy a message, use the UID the server returns for the copy. If it doesn't return one, look for the copy in the destination folder. The `Message-ID` header can help you check a match, but copies can share it and some messages have no such header.
 
 ## Internal date and Date header
 
 | Timestamp | Where it comes from | Where to read it |
 | --- | --- | --- |
-| Internal date | IMAP metadata for this copy, often the original receipt time | **Get Many → Include Message Parts → Internal Date**, or **Download as EML → Include Internal Date** |
-| Date header | The sender's declared message time | `envelope.date` when available, or the original message header |
+| Internal date | The time the IMAP server stores for this copy, often the time it arrived | **Get Many → Include Message Parts → Internal Date** or **Download as EML → Include Internal Date** |
+| Date header | The date and time the sender put in the message | `envelope.date` if available, or the original message header |
 
-A message dated `Thu, 29 Feb 2024 23:45:00 -0800` has a sender time of `2024-03-01T07:45:00Z`. The mailbox may have received it at `08:10:00Z`. Choose **Original Internal Date** in [Append Email](operations/email/append-email/README.md) to carry that later time across accounts.
+Suppose the Date header says `Thu, 29 Feb 2024 23:45:00 -0800`. In UTC, that's `2024-03-01T07:45:00Z`. The message may have arrived later, at `08:10:00Z`. To keep that later time when you copy mail to another account, choose **Original Internal Date** in [Append Email](operations/email/append-email/README.md).
 
 ## Flags and keywords
 
-| System flag | Meaning |
+| System flag | What it means |
 | --- | --- |
 | `\Seen` | Read |
 | `\Answered` | Replied to |
-| `\Flagged` | Marked for attention |
+| `\Flagged` | Marked as important |
 | `\Draft` | Draft |
-| `\Deleted` | Marked for removal on expunge |
-| `\Recent` | Server-managed session state on servers that report it |
+| `\Deleted` | Marked for permanent removal the next time the server clears deleted mail (expunge) |
+| `\Recent` | Recent in this session. The server controls this flag, and some servers don't report it. |
 
-A keyword such as `Reviewed` is a custom flag. Support for storing keywords varies by account and folder. The three flag controls serve different purposes.
+A keyword is a custom flag, such as `Reviewed`. Whether you can save keywords depends on the account and folder. Choose where to work with flags based on what you want to do.
 
-- **Get Many → Flags** filters the search. **Include Message Parts → Flags** requests the current states in the result.
-- [Set Flags](operations/email/set-flags/README.md) changes an existing message.
-- [Append Email](operations/email/append-email/README.md#flags-and-keywords) sets the initial state of a new copy.
+- **Get Many → Flags** lets you search by flag. To see the flags on each result, select **Include Message Parts → Flags**.
+- [Set Flags](operations/email/set-flags/README.md) changes flags on a message that's already in the folder.
+- [Append Email](operations/email/append-email/README.md#flags-and-keywords) sets flags when you save a new copy.
 
 ## EML and MIME
 
-An EML file stores the complete message, including headers and body. MIME describes its parts, such as plain text, HTML, inline images and attachments. An attachment's part ID is local to that message. A part such as `2` can become the first downloaded binary field `attachment_0`.
+An EML file holds the whole message, including its headers and body. MIME describes how the message fits together. Plain text, HTML, embedded images and attachments can each have their own part.
 
-**Binary File** keeps the original bytes, including older character encodings. **RFC822 Text** is convenient for messages already represented as UTF-8 strings. Conversion through text can change non-UTF-8 content. Save server metadata separately if you need it for [restoration](common-workflows/restore-emails.md).
+A part ID only has meaning within one message. For example, part `2` might be the first file you download. In n8n you'll find it in the binary field `attachment_0`.
+
+- Choose **Binary File** to keep every byte of the original message, even if it uses an older character encoding.
+- Choose **RFC822 Text** if you already have the message as a UTF-8 string. Converting a message from another encoding to text can change its bytes.
+
+If you want to [restore the message](common-workflows/restore-emails.md) with its IMAP date and flags, save those details separately from the EML file.
 
 ## Copy, move or append
 
 | Goal | Operation | What happens to the source |
 | --- | --- | --- |
-| Keep a second copy in the same account | [Copy](operations/email/copy/README.md) | Remains in place |
-| File an existing message elsewhere in that account | [Move](operations/email/move/README.md) | Leaves the original folder |
-| Import a file or transfer between accounts | [Append Email](operations/email/append-email/README.md) | Remains in place |
-| Compose a draft directly from text fields | [Create Draft](operations/email/create-draft/README.md) | Creates a new draft |
+| Keep a second copy in the same account | [Copy](operations/email/copy/README.md) | The original stays in its folder. |
+| Put a message in another folder in the same account | [Move](operations/email/move/README.md) | The message leaves the original folder. |
+| Import a file or copy mail between accounts | [Append Email](operations/email/append-email/README.md) | The original stays in place. |
+| Write a draft using text fields | [Create Draft](operations/email/create-draft/README.md) | You get a new draft. |
 
-For protocol details, see [IMAP](https://www.rfc-editor.org/rfc/rfc9051.html) and [Internet Message Format](https://www.rfc-editor.org/rfc/rfc5322.html).
+For the full technical details, see [IMAP](https://www.rfc-editor.org/rfc/rfc9051.html) and [Internet Message Format](https://www.rfc-editor.org/rfc/rfc5322.html).

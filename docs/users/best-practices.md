@@ -4,27 +4,33 @@
 
 ## Start with one known message
 
-Run [Get Many](operations/email/get-many/README.md) with **Limit** set to `1`. Check the account, folder, sender, subject and UID. Preview the exact set before connecting a step that changes messages. Use an isolated test folder for [Delete](operations/email/delete/README.md) and prefer [Move](operations/email/move/README.md) to the account's Trash folder when recovery matters.
+1. Set **Limit** to `1` in [Get Many](operations/email/get-many/README.md). Check the account, folder, sender, subject and UID.
+2. Review the list of matching messages before you connect a step that changes messages.
+3. Test [Delete](operations/email/delete/README.md) in a separate test folder. If you might need the messages later, use [Move](operations/email/move/README.md) to put them in the account's Trash folder.
 
 ## Control how much data enters the workflow
 
-- Start with the envelope. Select **Attachments Info** for file names and part IDs. Download only the parts you need.
-- Narrow searches by date, flags and sender. **Limit** restricts fetched messages after the search. It does not implement pagination. Repeating a search without changing the selection can keep returning the same UIDs.
-- Use [Loop Over Items](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.splitinbatches/) with a small **Batch Size** between the search and expensive downloads. Return the last processing step to the loop. Use its done output for the final summary.
-- A single binary EML must fit in memory for **Append Email**. A smaller batch limits simultaneous work but cannot shrink an individual file.
+- Start with the message summary (the envelope). Choose **Attachments Info** to see file names and part IDs. Download only the parts you need.
+- Filter by date, flags and sender. The server runs the search first. **Limit** then controls how many matches you get. It doesn't move the search to the next page. If you repeat the same search, you may get the same UIDs.
+- For large downloads, put [Loop Over Items](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.splitinbatches/) between the search and the download. Choose a small **Batch Size**. Connect your last processing step back to the loop and use the **done** output for the final summary.
+- **Append Email** needs enough memory for one complete binary EML file. Smaller batches reduce the number of files you work on at once. Each file still needs to fit in memory.
 
 ## Keep message identity across steps
 
-Store the account, full path, UIDVALIDITY and UID in your processing record. After a move or copy, use the destination's identifiers. A linked-item expression such as `{{ $('Find unread').item.json.uid }}` can recover the source UID when another step replaces its JSON. Give the search node that exact name and retain one-to-one item links. See [Process unread emails](common-workflows/process-unread-emails.md).
+For each message you process, save the account, full folder path, UIDVALIDITY and UID together. After you move or copy a message, use its IDs in the destination folder.
+
+If a later step replaces the original JSON, use `{{ $('Find unread').item.json.uid }}` to get the source UID. Name the search node exactly `Find unread` and keep each result linked to one original item. See [Process unread emails](common-workflows/process-unread-emails.md).
 
 ## Make retries predictable
 
-1. Check your processing record before a copy, import or archive write. Avoid concurrent workers claiming the same source item.
-2. Save the destination identifiers after success. If confirmation was lost, inspect the destination before retrying. An APPEND request may have succeeded even if its reply was lost.
-3. Compare the stored timestamp, expected flags and attachment content before marking the source as processed. A missing destination UID alone does not prove a failure.
+1. Before you copy, import or archive a message, check whether you've already processed it. Make sure two workers can't pick up the same message at the same time.
+2. After a successful run, save the IDs from the destination. If you didn't get a reply, check the destination before you try again. The server may have completed the APPEND request even if the reply never reached n8n.
+3. Compare the stored date and time, flags and attachment contents with what you expected. Only then mark the original as processed. A server can save a copy without returning its UID.
 
 ## Preserve originals and protect data
 
-Use [binary EML plus metadata](common-workflows/archive-emails.md) when dates, flags and encodings matter. Use unique file paths under an allowed directory and keep backups on persistent storage. Treat addresses, message content, attachments and debug logs as private. Use synthetic messages when sharing an example.
+- Save [binary EML files with their metadata](common-workflows/archive-emails.md) to keep the original dates, flags and character encodings.
+- Give each file a unique path in a folder n8n can use. Keep backups on storage that survives restarts.
+- Keep email addresses, message contents, attachments and debug logs private. Use made-up test messages when you share an example.
 
 [Understanding IMAP](understanding-imap.md) · [Troubleshooting](troubleshooting.md)

@@ -2,37 +2,44 @@
 
 # Email → Create Draft
 
-**Legacy** · Supported for existing workflows and composing simple drafts from individual fields. The operation stores each message with `\Draft` and lets the server assign the internal date. It sends no email.
+**Legacy** · You can still use **Create Draft** in existing workflows or write a simple draft by filling in a few fields. The node always sets `\Draft` and lets the server choose the internal date. It saves the message without sending it.
 
-For a prepared EML file or control over the date and flags, use [Append Email](../append-email/README.md).
+Use [Append Email](../append-email/README.md) if you have an EML file or want to choose the date and flags yourself.
 
 ## Parameters
 
 | Parameter | Default | How to use it |
 | --- | --- | --- |
-| Mailbox | `INBOX` | Choose the account's existing drafts folder. The Draft flag alone does not select a folder. |
-| Input Format | Fields | Choose **Fields** or **RFC822 Formatted Email**. |
+| Mailbox | `INBOX` | Choose the drafts folder that already exists in your account. Setting the Draft flag doesn't select this folder for you. |
+| Input Format | Fields | Choose **Fields** to write a message or **RFC822 Formatted Email** to provide a complete one. |
 | Subject | Empty | In **Fields**, enter the subject line. |
-| From | Empty | In **Fields**, enter the sender address. |
-| To | Empty | In **Fields**, enter the recipient address. |
-| Text | Empty | In **Fields**, supply the plain text body. |
-| RFC822 Formatted Email | Empty | Required in RFC822 mode. Supply the full message as text, including headers and a blank line before the body. |
+| From | Empty | In **Fields**, enter the sender's email address. |
+| To | Empty | In **Fields**, enter the recipient's email address. |
+| Text | Empty | In **Fields**, write the message in plain text. |
+| RFC822 Formatted Email | Empty | Required in RFC822 mode. Enter the complete message as text, with the headers first, a blank line and then the body. |
 
 ## Example
 
-Run once with **Mailbox** set to `Drafts` and **Input Format** set to **Fields**. Use `alice@example.test` for **From**, `pat@example.test` for **To**, `Invoice 1042` for **Subject** and `Please review the invoice.` for **Text**.
+1. Set **Mailbox** to `Drafts` and **Input Format** to **Fields**.
+2. Enter `alice@example.test` in **From** and `pat@example.test` in **To**.
+3. Enter `Invoice 1042` in **Subject** and `Please review the invoice.` in **Text**.
+4. Run the node once.
 
-One output item contains the destination and any identifiers supplied by the server. For example, the second message in a test folder returned these fields.
+You'll get one item with the folder name and any IDs the server returns. Here's the result for the second message in a test folder.
 
 ```json
 { "destination": "Drafts", "uid": 2 }
 ```
 
-Check the folder with [Get Many](../get-many/README.md) using **Flags → Is Draft** on. For a complete UTF-8 message from [Download as EML](../download-as-eml/README.md) with binary output off, select **RFC822 Formatted Email** and use `{{ $json.emlContent }}`.
+To find the draft, run [Get Many](../get-many/README.md) in that folder with **Flags → Is Draft** on.
+
+You can also start with a complete UTF-8 message from [Download as EML](../download-as-eml/README.md). Turn off binary output on download. In **Create Draft**, choose **RFC822 Formatted Email** and enter `{{ $json.emlContent }}`.
 
 ## If a draft is hard to find
 
-Check the actual folder name with [Mailbox → Get Many](../../mailbox/get-many/README.md). A client may display only its configured drafts folder. Verify both folder access and the Draft flag. For multipart composition, see [n8n-nodes-eml](https://github.com/umanamente/n8n-nodes-eml).
+Some email apps only show drafts from one folder. Use [Mailbox → Get Many](../../mailbox/get-many/README.md) to find its exact name. Make sure you can access that folder and the message has the Draft flag.
+
+To build a message with several parts, such as HTML and attachments, see [n8n-nodes-eml](https://github.com/umanamente/n8n-nodes-eml).
 
 [Create email drafts](../../../common-workflows/create-email-drafts.md)
 

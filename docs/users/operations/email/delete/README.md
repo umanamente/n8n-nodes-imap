@@ -2,36 +2,40 @@
 
 # Email → Delete
 
-Permanently remove one or more messages from a folder.
+Permanently delete one or more messages from a folder.
 
 > [!WARNING]
-> **Delete** can be irreversible. For a recoverable filing step, use [Move](../move/README.md) with the account's Trash folder. On servers without selective expunge support, a purge can also remove other messages already flagged for deletion in the same folder.
+> You may not be able to undo **Delete**. If you might need the messages later, use [Move](../move/README.md) to put them in your account's Trash folder.
+>
+> Some servers can't permanently remove just the messages you select. On these servers, deleting a message can also remove **other messages already marked for deletion** in that folder. This happens when the server doesn't support selective expunge.
 
 ## Parameters
 
 | Parameter | Default | How to use it |
 | --- | --- | --- |
-| Mailbox | `INBOX` | Select the folder containing the messages. Confirm its full path. |
-| Email UID | Empty | Required. Supply one UID or a comma-separated list from that folder. |
+| Mailbox | `INBOX` | Choose the folder that holds the messages. Double-check its full path. |
+| Email UID | Empty | Required. Enter one UID from this folder or separate several UIDs with commas. |
 
 ## Example with a disposable copy
 
-1. In a test account, [copy](../copy/README.md) a synthetic message to an otherwise empty folder named `Sandbox`.
-2. Use [Get Many](../get-many/README.md) in `Sandbox`. Inspect the subject and UID of the single test copy.
-3. Set **Mailbox** to `Sandbox` and **Email UID** to `{{ $json.uid }}`. Run once against the verified item.
+1. In a test account, [copy](../copy/README.md) a test message to an empty folder called `Sandbox`.
+2. Run [Get Many](../get-many/README.md) in `Sandbox`. Make sure you see only the test copy. Check its subject and UID.
+3. Set **Mailbox** to `Sandbox` and **Email UID** to `{{ $json.uid }}`. Run **Delete** once on that item.
 
-For a numeric UID of `1`, the successful command returns one item.
+If the message has the numeric UID `1`, a successful request returns one item.
 
 ```json
 { "uid": 1, "deleted": true }
 ```
 
-Run [Mailbox → Get Status](../../mailbox/get-status/README.md) for `Sandbox` again. The count should now be zero. The original in the other folder is unaffected.
+Run [Mailbox → Get Status](../../mailbox/get-status/README.md) again for `Sandbox`. It should now contain zero messages. The original stays in the other folder.
 
 ## If the result is unclear
 
-`uid` echoes the supplied value, including a list if provided. A successful command reports the request outcome. Check the folder to verify which messages were present and removed. If the server refuses the command, verify delete and expunge permissions.
+The `uid` field repeats what you entered, including the full list if you supplied several UIDs. A success result tells you the server accepted the command. To see which messages it actually removed, compare the folder contents before and after the run.
 
-[Set Flags](../set-flags/README.md) can set or clear `\Deleted` before a purge.
+If the server refuses the command, check that you have permission to mark messages for deletion and remove them permanently (expunge).
+
+Before the server removes a message, you can use [Set Flags](../set-flags/README.md) to set or clear `\Deleted`.
 
 [Common workflows](../../../common-workflows/README.md) · [Troubleshooting](../../../troubleshooting.md)

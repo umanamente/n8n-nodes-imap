@@ -2,26 +2,26 @@
 
 # Mailbox → Get Many
 
-Discover the folder structure of the connected account. Use the returned paths to select folders in other IMAP nodes. A single input item lists the account once.
+List the folders in your email account. Each input item gives you one full list. Use the paths in the results to select folders in other IMAP nodes.
 
 ## Parameters
 
-**Include Status Fields** starts empty. Adding counts can take longer on accounts with many folders. Each choice requests one field under `status` when the server provides it.
+By default, **Include Status Fields** is empty. Each option adds one field under `status` if your server provides it. Asking for message counts can take longer when you have many folders.
 
 | Choice | Field | Meaning |
 | --- | --- | --- |
 | Message Count | `messages` | Total messages in this folder |
-| Recent Count | `recent` | Messages reported as recent for the session |
-| Unseen Count | `unseen` | Messages without the Seen flag |
-| UID Next | `uidNext` | Predicted next UID |
-| UID Validity | `uidValidity` | Identifier for this folder's current UID assignment |
-| Highest Modseq | `highestModseq` | Highest modification sequence reported by the server |
+| Recent Count | `recent` | Messages the server marks as recent for this session |
+| Unseen Count | `unseen` | Unread messages (those without the Seen flag) |
+| UID Next | `uidNext` | The next UID the server expects to use |
+| UID Validity | `uidValidity` | A value that tells you whether saved UIDs still apply to this folder |
+| Highest Modseq | `highestModseq` | The highest change number (modification sequence) the server reports |
 
 ## Example
 
-1. Connect a Manual Trigger and choose **Mailbox → Get Many**.
+1. Connect a **Manual Trigger** to the IMAP node and choose **Mailbox → Get Many**.
 2. Add **Message Count** and **Unseen Count** under **Include Status Fields**.
-3. Run once. Inspect one item per folder. The following example shows an empty subfolder.
+3. Run the node once. You'll see one item per folder. Here's an empty subfolder.
 
 ```json
 {
@@ -31,11 +31,11 @@ Discover the folder structure of the connected account. Use the returned paths t
 }
 ```
 
-Use `{{ $json.path }}` in **Mailbox → Path** on the next node. A direct connection processes every returned folder. Filter by `path` first to select just one.
+In the next node, set **Mailbox → Path** to `{{ $json.path }}`. If you connect the nodes directly, the next node runs for every folder. To use just one folder, filter by `path` first.
 
 ## If a folder or count is missing
 
-Check which folders the authenticated user can list. Keep the exact delimiter and spelling from `path`. Some servers list container folders that cannot hold messages. For a single folder's counts, try [Get Status](../get-status/README.md).
+Check which folders your account can list. Copy the spelling and separator exactly as they appear in `path`. Some folders can only hold other folders, so they have no messages to count. For counts from one folder, try [Get Status](../get-status/README.md).
 
 [Monitor mailboxes](../../../common-workflows/monitor-mailboxes.md)
 

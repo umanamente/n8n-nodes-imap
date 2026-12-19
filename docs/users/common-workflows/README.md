@@ -2,17 +2,17 @@
 
 # Common workflows
 
-Each guide follows one task from input to a result you can check. Start with a Manual Trigger and one test message. The [operation reference](../operations/README.md) lists every setting.
+Pick a task below. Each guide shows you what to put into the workflow and how to check the result. Start with a **Manual Trigger** and one test message. You can look up any setting in the [operation guides](../operations/README.md).
 
 | Task | Result |
 | --- | --- |
 | [Process unread emails](process-unread-emails.md) | Find unread messages and mark each one as read after processing. |
-| [Download attachments](download-attachments.md) | Save selected files and handle messages with several attachments. |
-| [Organize emails](organize-emails.md) | File invoices into a mailbox using a subject filter. |
-| [Archive emails](archive-emails.md) | Save EML files and keep their IMAP metadata for restoration. |
-| [Restore emails](restore-emails.md) | Import an EML file and choose the timestamp for the restored message. |
-| [Copy email between IMAP accounts](transfer-between-accounts.md) | Preserve the message bytes, receipt time and selected flags across accounts. |
-| [Create email drafts](create-email-drafts.md) | Compose a new draft or import a prepared message with attachments. |
-| [Monitor mailboxes](monitor-mailboxes.md) | Check unread counts and storage usage independently. |
+| [Download attachments](download-attachments.md) | Choose which files to save, even when a message has several attachments. |
+| [Organize emails](organize-emails.md) | Find invoices by subject and put them in a folder. |
+| [Archive emails](archive-emails.md) | Save complete messages as EML files and keep their IMAP dates and flags for later. |
+| [Restore emails](restore-emails.md) | Load an EML file and choose which date to use for the restored message. |
+| [Copy email between IMAP accounts](transfer-between-accounts.md) | Keep the original message bytes, delivery time and selected flags when you copy mail. |
+| [Create email drafts](create-email-drafts.md) | Write a draft or save a complete message with attachments as a draft. |
+| [Monitor mailboxes](monitor-mailboxes.md) | Check unread counts and storage use in two separate steps. |
 
 [Getting started](../getting-started.md) · [Best practices](../best-practices.md)

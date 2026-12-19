@@ -4,25 +4,32 @@
 
 **Get Many → Download as EML → Write File to Disk → Convert to File → Write File to Disk**
 
-Save a message and a companion JSON file so that a future restore can recover the receipt time and flags. For direct transfers, use [Copy email between IMAP accounts](transfer-between-accounts.md).
+Save each message as two files. The EML file holds the email and its attachments. The JSON file holds the details you'll need to restore its delivery time and flags. To copy mail directly to another account, see [Copy email between IMAP accounts](transfer-between-accounts.md).
 
 ## Prepare a small export
 
-Choose an existing directory that the n8n worker can write to. The example uses `/tmp/lab/files` for a temporary test. For a lasting archive, use persistent storage and a separate location per account, mailbox and UIDVALIDITY. Check your [file access settings](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.readwritefile/).
+Choose an existing folder where the n8n worker can write files. This test uses `/tmp/lab/files`. Check your [file access settings](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.readwritefile/).
 
-1. Use [Get Many](../operations/email/get-many/README.md) in `Invoices` with **Limit** set to `1`. Select a message you can recognize.
-2. Name the [Download as EML](../operations/email/download-as-eml/README.md) node `Export`. Select `Invoices`, set **Email UID** to `{{ $json.uid }}` and keep binary output in `data`. Enable **Include Internal Date** and **Include Flags**.
-3. In **Read/Write Files from Disk → Write File to Disk**, set **Input Binary Field** to `data` and **File Path and Name** to the expression `/tmp/lab/files/invoices-{{ $json.uid }}.eml`.
+For a long-term archive, use storage that keeps your files when n8n restarts. Keep files from different accounts, mailboxes and UIDVALIDITY values in separate locations.
+
+1. Run [Get Many](../operations/email/get-many/README.md) in `Invoices` with **Limit** set to `1`. Choose a message you'll recognize.
+2. Add [Download as EML](../operations/email/download-as-eml/README.md) and name the node `Export`. Choose `Invoices` and set **Email UID** to `{{ $json.uid }}`. Keep the binary file in `data`. Turn on **Include Internal Date** and **Include Flags**.
+3. In **Read/Write Files from Disk**, choose **Write File to Disk**. Set **Input Binary Field** to `data`. Use the expression `/tmp/lab/files/invoices-{{ $json.uid }}.eml` for **File Path and Name**.
 
 ## Save the matching metadata
 
-4. Check that the file writer's JSON still includes `uid`, `internalDate` and `flags`. Add **Convert to File → Convert to JSON**. Choose **Each Item to Separate File** for **Mode** and `data` for **Put Output File in Field**.
-5. Add another **Write File to Disk** step with **Input Binary Field** `data`. Use `/tmp/lab/files/invoices-{{ $('Export').item.json.uid }}.json` as the path expression. The reference to `Export` retrieves the original UID after the conversion.
+4. Check that the JSON from the previous step still contains `uid`, `internalDate` and `flags`. Add **Convert to File → Convert to JSON**. Set **Mode** to **Each Item to Separate File** and **Put Output File in Field** to `data`.
+5. Add a second **Write File to Disk** step. Set **Input Binary Field** to `data`. Enter `/tmp/lab/files/invoices-{{ $('Export').item.json.uid }}.json` as the path expression. It looks up the original UID in `Export` so the two files have matching names.
 
 ## Check the result
 
-For UID `1` expect `invoices-1.eml` and `invoices-1.json`. Open the EML in a mail reader and check the attachment. The JSON file should contain the same UID and the metadata shown in **Export**. Record a successful backup only after both writes complete. Test [restoration](restore-emails.md) in a separate folder before relying on the archive.
+For UID `1`, look for two files.
 
-A UID is local to a mailbox and its current UIDVALIDITY. When exporting repeatedly, check for an existing pair and avoid overwriting a previous archive from a different mailbox generation.
+- Open `invoices-1.eml` in your email app and check the attachment.
+- Open `invoices-1.json` and compare the UID, internal date and flags with the output of **Export**.
+
+Mark the backup as complete only after n8n saves both files. Try [restoring the message](restore-emails.md) in a separate folder before you rely on the archive.
+
+A UID only identifies a message in one folder while its UIDVALIDITY stays the same. Before you run another export, check whether the file pair already exists. If UIDVALIDITY changes, the same UID can refer to a different message. Keep the old backup when you save the new one.
 
 [Best practices](../best-practices.md) · [Troubleshooting](../troubleshooting.md)

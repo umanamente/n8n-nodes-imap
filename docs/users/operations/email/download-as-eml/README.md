@@ -2,24 +2,28 @@
 
 # Email → Download as EML
 
-Download one complete message, including its headers, MIME structure and attachments. Binary output keeps the original bytes for archiving or copying to another account.
+Download one complete message with its headers, MIME structure and attachments. Keep binary output on to preserve the original bytes when you archive the message or copy it to another account.
 
 ## Parameters
 
 | Parameter | Default | How to use it |
 | --- | --- | --- |
-| Mailbox | `INBOX` | Use the folder where the UID was obtained. |
-| Email UID | Empty | Supply a single UID, typically `{{ $json.uid }}` from [Get Many](../get-many/README.md). |
-| Output to Binary Data | On | Turn off for UTF-8 text in `emlContent`. |
-| Put Output File in Field | `data` | Visible for binary output. Enter a binary field name, such as `data`. |
-| Include Internal Date | Off | Include the server timestamp in `internalDate`. |
-| Include Flags | Off | Include message flags and custom keywords in `flags`. |
+| Mailbox | `INBOX` | Choose the folder where you found the UID. |
+| Email UID | Empty | Enter one UID. You can use `{{ $json.uid }}` from [Get Many](../get-many/README.md). |
+| Output to Binary Data | On | Leave this on for an EML file. Turn it off to get UTF-8 text in `emlContent`. |
+| Put Output File in Field | `data` | This appears when binary output is on. Enter the name of the binary field that will hold the file, such as `data`. |
+| Include Internal Date | Off | Get the date and time the server stores for this message in `internalDate`. |
+| Include Flags | Off | Get the message's flags and custom keywords in `flags`. |
 
 ## Example
 
-Connect **Get Many** to **Download as EML** on the same account. For an item with `uid` equal to `1` from `INBOX`, set **Email UID** to `{{ $json.uid }}`. Leave binary output on and enable both metadata options.
+Suppose **Get Many** found a message with `uid` equal to `1` in `INBOX`.
 
-The result is one item. Its **Binary** tab contains `data` with MIME type `message/rfc822`. Its JSON can look like this.
+1. Connect **Get Many** to **Download as EML**. Use the same account and folder in both nodes.
+2. Set **Email UID** to `{{ $json.uid }}` and leave **Output to Binary Data** on.
+3. Turn on **Include Internal Date** and **Include Flags**, then run the node.
+
+You'll get one item. Open the **Binary** tab to find the file in `data`. Its MIME type is `message/rfc822`. The JSON for the same item can look like this.
 
 ```json
 {
@@ -29,15 +33,17 @@ The result is one item. Its **Binary** tab contains `data` with MIME type `messa
 }
 ```
 
-Pass the field name `data` to **Append Email → Input Binary Field**. With text output, use `{{ $json.emlContent }}` in **RFC822 Formatted Email** instead. Text conversion can change non-UTF-8 bytes.
+To save this file with **Append Email**, enter `data` in **Input Binary Field**. If you chose text output, use `{{ $json.emlContent }}` in **RFC822 Formatted Email**. Converting a message to text can change the original bytes if the message uses an encoding other than UTF-8.
 
 ## Output and missing metadata
 
-The default JSON contains only `uid`. The two metadata options request additional fields in the same fetch. A requested but unavailable field becomes `null`. Flags and the internal date describe the IMAP copy and travel alongside the file. An EML-only backup loses that association unless you save the metadata too.
+By default, the JSON contains only `uid`. If you ask for the internal date or flags, the node gets them in the same request as the message. If the server can't provide a field you requested, its value is `null`.
+
+The date and flags belong to this copy of the message on the IMAP server. The node returns them alongside the EML file. Save them separately with your backup if you want to restore them later.
 
 ## If the fetch fails
 
-Check that the message still exists in the selected folder. After a move, retrieve the destination UID. For large messages, reduce the upstream limit and process small batches.
+Check that the message is still in the folder you selected. If it moved, look up its UID in the new folder. For large messages, lower the limit in the search node and download messages in small batches.
 
 [Archive emails](../../../common-workflows/archive-emails.md) · [Copy between accounts](../../../common-workflows/transfer-between-accounts.md) · [Append Email](../append-email/README.md)
 

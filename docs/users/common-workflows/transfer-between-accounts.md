@@ -2,7 +2,7 @@
 
 # Copy email between IMAP accounts
 
-Copy a message to a central account and keep its IMAP receipt time. For folders in one account, use [Copy or Move](organize-emails.md).
+Copy a message to another account and keep the time the original IMAP server received it. To work with two folders in the same account, use [Copy or Move](organize-emails.md).
 
 ```mermaid
 flowchart TD
@@ -14,17 +14,19 @@ flowchart TD
 
 ## 1. Select a message on the source
 
-Choose [Email → Get Many](../operations/email/get-many/README.md) with **Mailbox** `INBOX`, **Limit** `1` and a filter that identifies your test message. Confirm the UID and subject.
+In [Email → Get Many](../operations/email/get-many/README.md), set **Mailbox** to `INBOX` and **Limit** to `1`. Add a filter that finds your test message. Run the node and check the UID and subject.
 
 ## 2. Download the original bytes
 
-Connect [Download as EML](../operations/email/download-as-eml/README.md) on the same account. Select `INBOX` and set **Email UID** to `{{ $json.uid }}`. Keep **Output to Binary Data** on and **Put Output File in Field** set to `data`. Enable **Include Internal Date** and **Include Flags**.
+1. Connect [Download as EML](../operations/email/download-as-eml/README.md) using the same account. Choose `INBOX` and set **Email UID** to `{{ $json.uid }}`.
+2. Leave **Output to Binary Data** on and **Put Output File in Field** set to `data`.
+3. Turn on **Include Internal Date** and **Include Flags**. Run the node.
 
-Inspect the item. Look for the EML under **Binary → data**, a timestamp in `internalDate` and an array in `flags`. If the timestamp is unavailable, decide whether using the sender's date is acceptable.
+Look for the EML file under **Binary → data**. In the JSON, check that `internalDate` contains a date and time and `flags` is an array. If the date is missing, decide whether you can use the sender's date. The settings below stop the import when the original date is missing.
 
 ## 3. Store the copy on the destination
 
-Connect [Append Email](../operations/email/append-email/README.md) using the **destination credentials**. Choose an existing folder such as `Archive`.
+Connect [Append Email](../operations/email/append-email/README.md). Use the **destination credentials** and choose an existing folder such as `Archive`. Apply these settings.
 
 | Parameter | Value |
 | --- | --- |
@@ -35,14 +37,17 @@ Connect [Append Email](../operations/email/append-email/README.md) using the **d
 | Mark as Draft | Off |
 | Flags → Preserve Original Flags | Standard Flags |
 
-This copies the read, answered and flagged states. Select **Standard Flags and Custom Keywords** only if the destination accepts your keywords.
+This keeps the original read, answered and flagged states. Choose **Standard Flags and Custom Keywords** only if the destination folder accepts your keywords.
 
 ## 4. Verify the copy
 
-Check `internalDateSource` is `original` and `dateFallbackUsed` is `false`. If the server returned a UID, use a destination **Get Many** node with **Mailbox** `Archive`, **Search Filters → UID** `{{ $json.uid }}` and **Include Message Parts** set to **Internal Date** and **Flags**.
+Check that `internalDateSource` is `original` and `dateFallbackUsed` is `false`. Then find the copy in the destination account.
 
-Compare `internalDate` with the source time at whole-second precision. Confirm the subject, attachments and expected flags. A copy of an email received at `2024-03-01T08:10:00Z` should retain that time even if its header says `07:45:00Z`. The source remains intact.
+- **If the server returned a UID**, use **Get Many**. Set **Mailbox** to `Archive` and **Search Filters → UID** to `{{ $json.uid }}`. Under **Include Message Parts**, select **Internal Date** and **Flags**.
+- **If you didn't get a UID**, the server may still have saved the message. Search the destination by subject and sender. Compare the message IDs and contents to find the right copy.
 
-A successful append can lack a UID. In that case search the destination by subject and sender and compare message identifiers and content. If confirmation was lost, check for an existing copy before retrying. Only consider moving the source after verification.
+Compare `internalDate` with the original time down to the second. A message that arrived at `2024-03-01T08:10:00Z` should keep that time even if the header says `07:45:00Z`. Check the subject, attachments and flags too.
+
+This workflow leaves the original in place. If the connection closed before you got a reply, check for a copy before you try again. Only consider moving the original after you've checked the copy.
 
 [Best practices](../best-practices.md) · [Troubleshooting](../troubleshooting.md)

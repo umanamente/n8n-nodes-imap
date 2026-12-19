@@ -2,17 +2,17 @@
 
 # Mailbox → Get Status
 
-Read the current counts and identifiers for one folder. This is a lightweight way to check for unread mail before fetching message details.
+Check the message counts and UID details for one folder. You can see if there's unread mail without downloading the messages.
 
 ## Parameters
 
 | Parameter | Default | How to use it |
 | --- | --- | --- |
-| Mailbox | `INBOX` | Select the folder to inspect. To process a folder list, use **Path** with `{{ $json.path }}` from [Get Many](../get-many/README.md). |
+| Mailbox | `INBOX` | Choose a folder. If [Get Many](../get-many/README.md) gives you a list of folders, select **Path** and enter `{{ $json.path }}` to check each one. |
 
 ## Example
 
-Connect a Manual Trigger to **Mailbox → Get Status** and run it against an inbox containing one unread message. One input returns one status item.
+Connect a **Manual Trigger** to **Mailbox → Get Status**. Run it on an inbox with one unread message. One input item gives you one result.
 
 ```json
 {
@@ -24,14 +24,14 @@ Connect a Manual Trigger to **Mailbox → Get Status** and run it against an inb
 }
 ```
 
-- `messages` and `unseen` are total and unread counts. An IF node with `{{ $json.unseen > 0 }}` follows the true branch here.
-- `uidNext` predicts a future UID. Use [Email → Get Many](../../email/get-many/README.md) to obtain the UIDs of actual messages.
-- Retain `uidValidity` with saved UIDs. The node serializes large integer identifiers as strings.
-- The server can also report `recent` and `highestModseq`. Support varies.
+- `messages` counts all messages. `unseen` counts unread messages. Here an **IF** node with `{{ $json.unseen > 0 }}` takes the true branch.
+- `uidNext` is the next UID the server expects to use. To get the UIDs of messages already in the folder, use [Email → Get Many](../../email/get-many/README.md).
+- Save `uidValidity` with your UIDs. The node returns large numeric IDs as strings.
+- Some servers also return `recent` and `highestModseq`.
 
 ## If counts look wrong
 
-Check **Mailbox** against the folder open in your mail client. Use `unseen` for unread mail. `recent` depends on session and server behavior. A later search may see a different count if another client changes the mailbox.
+Check that **Mailbox** matches the folder you're viewing in your email app. Use `unseen` for the unread count. The value of `recent` depends on the server and your current session. Counts can change between checks if another app updates the folder.
 
 [Monitor mailboxes](../../../common-workflows/monitor-mailboxes.md) · [UIDs and UIDVALIDITY](../../../understanding-imap.md#uids-and-uidvalidity)
 
