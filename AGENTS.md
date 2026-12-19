@@ -13,7 +13,7 @@ For GitHub issue triage, agents **must** also read [`docs/ai/issue-triage.md`](d
 ### Project Structure
 - **Node entry point**: `nodes/Imap/Imap.node.ts`
 - **Operations**: `nodes/Imap/operations/{resource}/functions/`
-- **Tests**: `test/UnitTests/`, `test/WithGreenmail/`, `test/WithImapflowMock/`
+- **Tests**: `test/UnitTests/`, `test/SharedImap/`, `test/WithGreenmail/`, `test/WithDovecot/`, `test/WithImapflowMock/`
 - **Credentials**: `credentials/ImapCredentials.credentials.ts`
 
 ### Key Commands

@@ -22,5 +22,7 @@ export default async function globalTeardown() {
     
     // Clean up the global reference
     delete (global as any).__GREENMAIL_INSTANCE__;
+    delete process.env.GREENMAIL_TEST_IMAP_PORT;
+    delete process.env.GREENMAIL_TEST_API_PORT;
   }
 }

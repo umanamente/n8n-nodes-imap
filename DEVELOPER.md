@@ -49,7 +49,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md#adding-new-operations) for detailed instru
 ## Testing Strategy
 
 - **Unit Tests** (`/test/UnitTests/`) - Fast, isolated tests
-- **Greenmail Tests** (`/test/WithGreenmail/`) - Full integration with Docker IMAP server
+- **Real IMAP Tests** (`/test/WithGreenmail/`, `/test/WithDovecot/`) - Shared and server-specific integration tests with Docker IMAP servers
 - **Mock Tests** (`/test/WithImapflowMock/`) - Integration tests with mocked connections
 
 ```bash
@@ -59,6 +59,7 @@ npm test
 # Run specific test types
 npx jest --selectProjects UnitTests
 npx jest --selectProjects WithGreenmail  # Requires Docker
+npx jest --selectProjects WithDovecot    # Requires Docker
 npx jest --selectProjects WithImapflowMock
 ```
 

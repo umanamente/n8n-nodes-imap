@@ -7,9 +7,13 @@
  */
 
 import { GreenMailServer, shouldSkipGreenMailTests, GreenMailConfig, getDefaultGreenMailConfig } from '../TestUtils/Greenmail/greenmail';
+import { randomUUID } from 'crypto';
 
 // Global greenmail config that will be shared across all tests
 export const globalGreenmailConfig: GreenMailConfig = getDefaultGreenMailConfig({
+  host: '127.0.0.1',
+  imapPort: Number(process.env.GREENMAIL_TEST_IMAP_PORT) || undefined,
+  apiPort: Number(process.env.GREENMAIL_TEST_API_PORT) || undefined,
   //enableDebugLogs: true, // Uncomment for debugging
 });
 
@@ -28,8 +32,16 @@ export default async function globalSetup() {
 
   console.log('Starting global GreenMail container...');
   
-  globalGreenmail = new GreenMailServer(globalGreenmailConfig);
+  globalGreenmail = new GreenMailServer({
+    ...globalGreenmailConfig,
+    containerName: `n8n-imap-greenmail-${randomUUID()}`,
+    imapPort: process.env.GREENMAIL_IMAP_PORT ? globalGreenmailConfig.imapPort : 0,
+    apiPort: process.env.GREENMAIL_API_PORT ? globalGreenmailConfig.apiPort : 0,
+    waitContainerStop: true,
+  });
   await globalGreenmail.start();
+  process.env.GREENMAIL_TEST_IMAP_PORT = String(globalGreenmail.getImapPort());
+  process.env.GREENMAIL_TEST_API_PORT = String(globalGreenmail.getApiPort());
   
   console.log('Global GreenMail container is ready.');
   
