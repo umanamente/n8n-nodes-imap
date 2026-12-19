@@ -8,6 +8,15 @@ This file provides quick guidance for AI agents and GitHub Copilot working on th
 
 For GitHub issue triage, agents **must** also read [`docs/ai/issue-triage.md`](docs/ai/issue-triage.md).
 
+## Keep documentation in sync
+
+For every code change, bug fix or new feature, agents **must** review the relevant sections of the [project README](README.md) and [documentation](docs/README.md). Check the [user guides](docs/users/README.md), [workflows](docs/users/common-workflows/README.md) and [maintainer guides](docs/maintainers/README.md) that cover the change.
+
+- Update affected pages in the same PR. Check field names, defaults, when settings appear, inputs, outputs, errors and examples against the implementation. If the existing text is still accurate, leave it as it is.
+- For every new feature, add documentation in the same plain English and Markdown style as the surrounding guides. Add a section to the relevant page or create a new page and link it from the guide. Show what the feature does, how to use it and how to check the result with a working example.
+- For a new operation, add `docs/users/operations/<resource>/<operation>/README.md`. Follow a neighboring operation guide and link the page from its resource index and the operations table in the project README.
+- Verify changed examples, expressions and links before finishing. Use test messages and remove private data from sample output.
+
 ## 🎯 Quick Reference for AI Agents
 
 ### Project Structure
@@ -25,10 +34,10 @@ npm run test:watch  # Run tests in watch mode
 ```
 
 ### Adding New Operations
-1. Create function in `operations/{resource}/functions/`
-2. Register in `operations/{resource}/OperationsList.ts`
-3. Add comprehensive tests
-4. Update documentation if needed
+1. Create the function in `nodes/Imap/operations/{resource}/functions/`.
+2. Register it in `nodes/Imap/operations/{resource}/OperationsList.ts`.
+3. Add comprehensive tests.
+4. Follow the [documentation rules](#keep-documentation-in-sync) to add the operation guide and update related pages.
 
 ### Commit Convention
 Use Angular convention:
