@@ -41,7 +41,10 @@ jobs:
         run: npm audit --audit-level=low
       - name: Verify build and package
         run: npm run prepublishOnly
-      - name: Run Jest tests with coverage
+      - name: Run Jest tests with coverage (including GreenMail and Dovecot)
+        env:
+          SKIP_GREENMAIL_TESTS: 'false'
+          SKIP_DOVECOT_TESTS: 'false'
         run: npm run test:coverage
       # workflow_run uses the handler from the default branch. Keep this compatibility
       # artifact while the validated handler in this change is not yet live there.

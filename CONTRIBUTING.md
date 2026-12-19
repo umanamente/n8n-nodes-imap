@@ -22,7 +22,7 @@ Thank you for your interest in contributing to the n8n-nodes-imap project! This 
 - **npm 10.9.4** (declared in `package.json`)
 - Published runtime support starts at Node.js 20; the newer development floor comes from the release tooling
 - **npm** (the lockfile and CI use npm exclusively)
-- **Docker** (required for Greenmail integration tests)
+- **Docker** (required for GreenMail and Dovecot integration tests)
 - **Git**
 
 ### Installation Steps
@@ -44,9 +44,9 @@ Thank you for your interest in contributing to the n8n-nodes-imap project! This 
    ```
 
 4. **Verify the setup:**
-   > Greenmail tests require Docker to be running. See the [Running Tests](#running-tests) section for more details.
+   > Real IMAP integration tests require Docker to be running. See the [Running Tests](#running-tests) section for more details.
    ```bash
-   npx jest --ignoreProjects WithGreenmail
+   npx jest --ignoreProjects WithGreenmail WithDovecot
    ```
 
 ## 🔧 Local Development Environment Setup
@@ -119,7 +119,7 @@ The project uses Jest with multiple test configurations for different testing sc
 ### Test Categories
 
 1. **Unit Tests** (`/test/UnitTests/`) - Fast tests that don't require external dependencies
-2. **Integration Tests with Greenmail** (`/test/WithGreenmail/`) - Tests using a real IMAP server via Docker
+2. **Real IMAP Integration Tests** (`/test/WithGreenmail/`, `/test/WithDovecot/`) - Tests against GreenMail and Dovecot via Docker, including shared scenarios in `/test/SharedImap/`
 3. **Integration Tests with Mocks** (`/test/WithImapflowMock/`) - Tests using mocked IMAP connections
 
 ### Running Tests
@@ -135,9 +135,9 @@ npm run test:watch
 npm run test:coverage
 ```
 
-### Greenmail Prerequisites (Docker)
+### Real IMAP Server Prerequisites (Docker)
 
-For integration tests that require a real IMAP server, we use **Greenmail** running in Docker:
+For integration tests that require a real IMAP server, we use GreenMail 2.1.7 and Dovecot 2.3.21 running in Docker. Both are included in the default test and coverage commands and in the CI checks for stable and beta releases.
 
 **Requirements:**
 - Docker must be installed and running
@@ -145,15 +145,30 @@ For integration tests that require a real IMAP server, we use **Greenmail** runn
 
 **Environment Variables:**
 ```bash
-# Skip Greenmail tests if Docker is not available
+# Skip the real IMAP projects if Docker is not available
 export SKIP_GREENMAIL_TESTS=true
+export SKIP_DOVECOT_TESTS=true
 
 # Enable debug logs from Greenmail container
 export DEBUG_GREENMAIL=true
 ```
 
 **Docker Setup:**
-The Greenmail container is automatically managed by the test suite. No manual Docker commands are needed.
+Each project starts and cleans up its own container with a unique name and automatically assigned loopback ports. The containers hold synthetic accounts and test messages only. Docker uses an existing local image if available and pulls the pinned version when needed.
+
+```bash
+# Run the full GreenMail or Dovecot project
+npm test -- --selectProjects WithGreenmail
+npm test -- --selectProjects WithDovecot
+
+# Run only the shared scenarios on both real servers
+npm test -- --selectProjects WithGreenmail WithDovecot --testPathPatterns EmailTransfer
+
+# Run the non-container tests
+npm test -- --ignoreProjects WithGreenmail WithDovecot
+```
+
+See [test/README.md](test/README.md) for shared scenarios and server-specific behavior.
 
 ## 🏗️ Project Structure
 
@@ -178,7 +193,9 @@ The project follows a resource-based architecture where functionality is organiz
 │       └── utils/              # Shared utilities
 ├── test/                       # Test suites
 │   ├── UnitTests/             # Fast unit tests
-│   ├── WithGreenmail/         # Integration tests with Docker
+│   ├── SharedImap/            # Shared real-server integration scenarios
+│   ├── WithGreenmail/         # GreenMail integration tests with Docker
+│   ├── WithDovecot/           # Dovecot integration tests with Docker
 │   ├── WithImapflowMock/      # Integration tests with mocks
 │   └── TestUtils/             # Test utilities and mocks
 ```
