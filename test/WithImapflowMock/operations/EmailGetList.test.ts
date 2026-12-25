@@ -3,11 +3,7 @@ import { getGlobalImapMock } from '../setup';
 import { createImapflowMock, MockImapServer } from '../../TestUtils/ImapflowMock';
 import { createNodeParametersCheckerMock } from '../../TestUtils/N8nMocks';
 import { getEmailsListOperation, EmailParts } from '../../../nodes/Imap/operations/email/functions/EmailGetList';
-
-// Mock mailparser at the top level
-jest.mock('mailparser', () => ({
-  simpleParser: jest.fn(),
-}));
+import * as EmailHeaders from '../../../nodes/Imap/utils/EmailHeaders';
 
 describe('EmailGetList', () => {
   const ITEM_INDEX = 0;
@@ -27,10 +23,6 @@ describe('EmailGetList', () => {
 
     // executeImapAction now resolves UIDs via search() before fetch()
     mockImapflow.search = jest.fn().mockResolvedValue([123]);
-    
-    // Reset the simpleParser mock
-    const { simpleParser } = require('mailparser');
-    (simpleParser as jest.Mock).mockReset();
   });
 
   describe('executeImapAction - basic functionality', () => {
@@ -431,15 +423,6 @@ describe('EmailGetList', () => {
 
     it('should get emails with headers when includeParts includes headers and includeAllHeaders is true', async () => {
       // Arrange
-      const { simpleParser } = require('mailparser');
-      const mockParsedHeaders = new Map();
-      mockParsedHeaders.set('subject', 'Test Email');
-      mockParsedHeaders.set('from', { value: [{ address: 'john@example.com' }] });
-      
-      (simpleParser as jest.Mock).mockResolvedValueOnce({
-        headers: mockParsedHeaders,
-      });
-      
       const paramValues = {
         mailboxPath: { value: 'INBOX' }, emailDateRange: {}, emailFlags: {}, emailSearchFilters: {},
         searchCriteria: 'ALL',
@@ -495,16 +478,6 @@ describe('EmailGetList', () => {
 
     it('should get emails with specific headers when includeParts includes headers and includeAllHeaders is false', async () => {
       // Arrange
-      const { simpleParser } = require('mailparser');
-      const mockParsedHeaders = new Map();
-      mockParsedHeaders.set('subject', 'Test Email');
-      mockParsedHeaders.set('from', { value: [{ address: 'john@example.com' }] });
-      mockParsedHeaders.set('date', new Date('2023-01-01T10:00:00Z'));
-      
-      (simpleParser as jest.Mock).mockResolvedValueOnce({
-        headers: mockParsedHeaders,
-      });
-      
       const paramValues = {
         mailboxPath: { value: 'INBOX' }, emailDateRange: {}, emailFlags: {}, emailSearchFilters: {},
         searchCriteria: 'ALL',
@@ -549,7 +522,11 @@ describe('EmailGetList', () => {
       // Assert
       expect(result).toBeDefined();
       expect(result?.length).toBe(1);
-      expect(result![0].json.headers).toBeDefined();
+      expect(result![0].json.headers).toEqual({
+        subject: 'Test Email',
+        from: expect.objectContaining({ text: 'john@example.com' }),
+        date: new Date('2023-01-01T10:00:00Z'),
+      });
       expect(mockImapflow.fetch).toHaveBeenCalledWith(expect.any(Array), {
         uid: true,
         envelope: true,
@@ -559,15 +536,6 @@ describe('EmailGetList', () => {
 
     it('should get emails with no specific headers when includeParts includes headers and headersToInclude is empty', async () => {
       // Arrange
-      const { simpleParser } = require('mailparser');
-      const mockParsedHeaders = new Map();
-      mockParsedHeaders.set('subject', 'Test Email');
-      mockParsedHeaders.set('from', { value: [{ address: 'john@example.com' }] });
-      
-      (simpleParser as jest.Mock).mockResolvedValueOnce({
-        headers: mockParsedHeaders,
-      });
-      
       const paramValues = {
         mailboxPath: { value: 'INBOX' }, emailDateRange: {}, emailFlags: {}, emailSearchFilters: {},
         searchCriteria: 'ALL',
@@ -1235,10 +1203,11 @@ describe('EmailGetList', () => {
 
   describe('executeImapAction - error handling', () => {
 
-    it('should handle simpleParser error when parsing headers and log the error', async () => {
+    it('should handle an error when parsing headers and log the error', async () => {
       // Arrange
-      const { simpleParser } = require('mailparser');
-      (simpleParser as jest.Mock).mockRejectedValueOnce(new Error('Malformed header data'));
+      const parseEmailHeaders = jest.spyOn(EmailHeaders, 'parseEmailHeaders').mockImplementationOnce(() => {
+        throw new Error('Malformed header data');
+      });
       
       const paramValues = {
         mailboxPath: { value: 'INBOX' }, emailDateRange: {}, emailFlags: {}, emailSearchFilters: {},
@@ -1290,8 +1259,8 @@ describe('EmailGetList', () => {
         data: Array.from(mockHeaders),
         type: 'Buffer',
       });
-      // Verify simpleParser was called
-      expect(simpleParser).toHaveBeenCalledWith('Subject: Test Email\r\nFrom: john@example.com\r\n\r\n');
+      expect(parseEmailHeaders).toHaveBeenCalledWith(mockHeaders);
+      parseEmailHeaders.mockRestore();
       // Verify error was logged
       expect(context.logger!.error).toHaveBeenCalledWith(expect.stringContaining('Error parsing headers:'));
     });

@@ -135,7 +135,7 @@ function stripDateComments(field: string): string {
 }
 
 function parseDateHeader(field: string): Date | undefined {
-	// mailparser substitutes the current time for invalid dates. Parse the original
+	// parseEmailHeaders substitutes the current time for invalid dates. Parse the original
 	// field instead, including common RFC 5322 zones and time zone comments.
 	const value = stripDateComments(field)
 		.trim()

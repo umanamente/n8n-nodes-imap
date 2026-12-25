@@ -34,7 +34,7 @@ Review the notice and select **Install**.
 
 Unfortunately, this node isn't available on n8n Cloud yet.
 
-It uses three external libraries (`imapflow`, `mailparser` and `nodemailer`). The current [n8n rules for verifying community nodes](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines/) don't allow external libraries.
+It uses external libraries (`imapflow`, `nodemailer`, `libmime` and `@zone-eu/mailsplit`). The current [n8n rules for verifying community nodes](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines/) don't allow external libraries.
 
 You can use this node if you host n8n yourself, including in Docker. We'd be happy to support n8n Cloud if the rules change.
 

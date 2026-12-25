@@ -20,7 +20,7 @@ if (process.argv.includes('--expect-current-contract')) {
 	);
 }
 
-for (const dependency of ['imapflow', 'mailparser', 'nodemailer', 'n8n-workflow']) {
+for (const dependency of ['@zone-eu/mailsplit', 'imapflow', 'libmime', 'nodemailer', 'n8n-workflow']) {
 	require.resolve(dependency, { paths: [packageDir] });
 }
 
