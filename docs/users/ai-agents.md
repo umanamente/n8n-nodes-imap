@@ -132,7 +132,7 @@ The setting appears only on **IMAP Tool** nodes and is on by default. Turn it of
 
 This agent can answer questions about a mailbox and can't change it.
 
-1. Add an **IMAP Tool** with **Email → Get Many**. Choose the folder yourself. Set **Limit** to `10` and leave **Output** on **Simplified**. Let the model define the search filters it needs, such as **Subject Contains** or **From Contains**.
+1. Add an **IMAP Tool** with **Email → Get Many**. Choose the folder yourself. Set **Limit** to `10` and leave **Output** on **Simplified**. Let the model define the search filters it needs, such as **Subject Contains** or **From Contains**. A filter that the model leaves empty isn't used.
 2. Add a second **IMAP Tool** with **Email → Get**. Choose the same folder and let the model define **Email UID**.
 3. Ask the agent for the subject of the newest message. It should call the first tool and answer with a subject from that folder.
 

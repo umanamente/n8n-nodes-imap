@@ -500,6 +500,22 @@ describe('Imap Node - exceptions handling', () => {
 
       });
 
+      it('should throw the error to an AI agent, which does not get the debug output', async () => {
+        jest.spyOn(ImapNodeDebugUtils, 'ImapNodeDebugUtilsEnabled').mockReturnValue(true);
+
+        const context = createNodeParametersCheckerMock(
+          imap.description.properties,
+          { authentication: 'imapThisNode', resource: 'mailbox', operation: 'loadMailboxList', includeStatusFields: [] },
+          false,
+          { type: 'n8n-nodes-imap.imapTool' },
+        );
+        context.getCredentials = jest.fn().mockResolvedValue(defaultCredentials);
+        context.getInputData = jest.fn().mockReturnValue([{ json: {} }]);
+        mockImapClient.list.mockRejectedValue(new Error('Operation failed in debug mode'));
+
+        await expect(imap.execute.call(context as IExecuteFunctions)).rejects.toThrow('Operation failed in debug mode');
+      });
+
     }); // end debug mode exception handling
 
   }); // end exception handling

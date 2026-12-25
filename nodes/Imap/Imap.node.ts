@@ -12,6 +12,7 @@ import { getBetaNoticeProperties } from './utils/BetaReleaseNotice';
 import { ImapFlow } from 'imapflow';
 import { serializeImapValue } from './utils/ImapSerialization';
 import { LATEST_NODE_VERSION, NODE_VERSIONS } from './utils/NodeVersions';
+import { isToolNode } from './utils/AgentContext';
 import { agentOutputParameters, isAgentOutputEnabled, wrapItemsForAgent } from './utils/AgentOutput';
 
 
@@ -326,8 +327,9 @@ export async function executeWithHandler(
 
   } catch (error) {
     // if debugging enabled, add debug output data instead of throwing error
+    // an AI agent does not get the debug output, so it would take the failure for an empty result
     nodeLogger.error(`Node execution failed: ${error.message}`);
-    if (!ImapNodeDebugUtils.ImapNodeDebugUtilsEnabled()) {
+    if (!ImapNodeDebugUtils.ImapNodeDebugUtilsEnabled() || isToolNode(context.getNode())) {
       throw error;
     } else {
       // don't throw error, return debug output with error details

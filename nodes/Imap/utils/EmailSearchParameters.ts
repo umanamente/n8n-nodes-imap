@@ -23,6 +23,17 @@ enum EmailSearchFilters {
   UID = 'uid',
 }
 
+/** Search filters that hold text, with the search key that ImapFlow uses for each. */
+const TEXT_FILTERS = [
+  [EmailSearchFilters.BCC, 'bcc'],
+  [EmailSearchFilters.CC, 'cc'],
+  [EmailSearchFilters.From, 'from'],
+  [EmailSearchFilters.Subject, 'subject'],
+  [EmailSearchFilters.Text, 'body'],
+  [EmailSearchFilters.To, 'to'],
+  [EmailSearchFilters.UID, 'uid'],
+] as const;
+
 export const emailSearchParameters : INodeProperties[] = [
   {
     displayName: "Date Range",
@@ -201,6 +212,19 @@ function toSearchDate(context: IExecuteFunctions, itemIndex: number, fieldName: 
   return date;
 }
 
+/**
+ * Tells whether a text filter without text is left out of the search.
+ *
+ * ImapFlow skips such a filter. If it is the only one, ImapFlow sends a search without criteria,
+ * which servers refuse. Nodes of version 1 keep that. In newer nodes an empty filter means
+ * "no filter": an AI model has to send a value for every field it defines and sends an empty
+ * text when it does not want to filter.
+ */
+function isLeftOut(context: IExecuteFunctions, value: unknown): boolean {
+  const isEmpty = String(value ?? '').trim() === '';
+  return isEmpty && getVersionedBehaviour(context, 'emptySearchFilter') === 'ignore';
+}
+
 export function getEmailSearchParametersFromNode(context: IExecuteFunctions, itemIndex: number): SearchObject {
   var searchObject: SearchObject = {};
 
@@ -258,26 +282,10 @@ export function getEmailSearchParametersFromNode(context: IExecuteFunctions, ite
 
   // search filters
   const emailSearchFiltersObj = context.getNodeParameter('emailSearchFilters', itemIndex) as IDataObject;
-  if (EmailSearchFilters.BCC in emailSearchFiltersObj) {
-    searchObject.bcc = emailSearchFiltersObj[EmailSearchFilters.BCC] as string;
-  }
-  if (EmailSearchFilters.CC in emailSearchFiltersObj) {
-    searchObject.cc = emailSearchFiltersObj[EmailSearchFilters.CC] as string;
-  }
-  if (EmailSearchFilters.From in emailSearchFiltersObj) {
-    searchObject.from = emailSearchFiltersObj[EmailSearchFilters.From] as string;
-  }
-  if (EmailSearchFilters.Subject in emailSearchFiltersObj) {
-    searchObject.subject = emailSearchFiltersObj[EmailSearchFilters.Subject] as string;
-  }
-  if (EmailSearchFilters.Text in emailSearchFiltersObj) {
-    searchObject.body = emailSearchFiltersObj[EmailSearchFilters.Text] as string;
-  }
-  if (EmailSearchFilters.To in emailSearchFiltersObj) {
-    searchObject.to = emailSearchFiltersObj[EmailSearchFilters.To] as string;
-  }
-  if (EmailSearchFilters.UID in emailSearchFiltersObj) {
-    searchObject.uid = emailSearchFiltersObj[EmailSearchFilters.UID] as string;
+  for (const [filter, searchKey] of TEXT_FILTERS) {
+    if (filter in emailSearchFiltersObj && !isLeftOut(context, emailSearchFiltersObj[filter])) {
+      searchObject[searchKey] = emailSearchFiltersObj[filter] as string;
+    }
   }
 
   return searchObject;

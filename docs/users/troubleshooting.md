@@ -61,7 +61,7 @@ N8N_LOG_LEVEL=debug
 
 The first setting adds a **Debug Output** branch to the IMAP node. The second turns on detailed IMAP logs. The **Enable Debug IMAP Logs** switch alone won't turn on these logs.
 
-Use a test workflow. In debug mode, a failed operation can report an error on **Debug Output** while the workflow still shows a successful run.
+Use a test workflow. In debug mode, a failed operation can report an error on **Debug Output** while the workflow still shows a successful run. **IMAP Tool** nodes always report the error to the AI agent.
 
 ## Getting Debug Information
 

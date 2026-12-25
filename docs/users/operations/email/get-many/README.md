@@ -51,6 +51,8 @@ Your mail server runs the search. Text filters ignore letter case.
 - To search the subject, use **Subject Contains**. To search the body, use **Text Contains**.
 - To look up specific messages, enter one UID or a list of UIDs separated by commas in **UID**. Use UIDs from the folder you're searching.
 
+The node leaves out a text filter that is empty, for example because an expression has no value. If the search has no other filter, it matches every message in the folder.
+
 ## Output
 
 If nothing matches, you get no items.
@@ -125,7 +127,7 @@ The node applies **Limit** after the server finishes the search. Running the sam
 
 ## Nodes of version 1
 
-A **Get Many** node that was in your workflow before node version 1.1 keeps version 1 and works as before. It has no **Order**, **Output**, **Include Text** or **Max Text Length** settings. It always returns the [raw output](#raw-output), keeps the first matching UIDs the server returns, and ignores a **Since** or **Before** value that isn't a date. To see a node's version, open the node and look at the bottom of its **Settings** tab. To use the new settings, add a new IMAP node.
+A **Get Many** node that was in your workflow before node version 1.1 keeps version 1 and works as before. It has no **Order**, **Output**, **Include Text** or **Max Text Length** settings. It always returns the [raw output](#raw-output), keeps the first matching UIDs the server returns, and ignores a **Since** or **Before** value that isn't a date. A search fails if its only filter is an empty text filter. To see a node's version, open the node and look at the bottom of its **Settings** tab. To use the new settings, add a new IMAP node.
 
 [Process unread emails](../../../common-workflows/process-unread-emails.md) · [Organize emails](../../../common-workflows/organize-emails.md) · [Use with AI agents](../../../ai-agents.md)
 

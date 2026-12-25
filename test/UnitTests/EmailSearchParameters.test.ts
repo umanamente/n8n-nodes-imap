@@ -723,22 +723,34 @@ describe('EmailSearchParameters', () => {
         expect(result.subject).toBeUndefined();
       });
 
-      it('should handle empty string values in filters', () => {
-        // Arrange
-        mockContext.getNodeParameter.mockImplementation((paramName: string) => {
-          if (paramName === 'emailSearchFilters') {
-            return { from: '', to: '' };
+      describe('text filters without text', () => {
+        const filterNames = ['bcc', 'cc', 'from', 'subject', 'text', 'to', 'uid'];
+        const contextWithFilters = (typeVersion: number | undefined, filters: Record<string, unknown>) =>
+          ({
+            getNode: () => ({ name: 'Imap Test Node', typeVersion }),
+            getNodeParameter: (paramName: string) => (paramName === 'emailSearchFilters' ? filters : {}),
+          }) as unknown as IExecuteFunctions;
+
+        it.each(filterNames)('are left out of the search on a node of version 1.1: "%s"', (name) => {
+          for (const empty of ['', '  ', null, undefined]) {
+            const result = getEmailSearchParametersFromNode(contextWithFilters(1.1, { [name]: empty }), ITEM_INDEX);
+            // ImapFlow sends SEARCH ALL for an object without keys
+            expect(Object.keys(result)).toEqual([]);
           }
-          return {};
         });
 
-        // Act
-        const result = getEmailSearchParametersFromNode(mockContext, ITEM_INDEX);
+        it('do not affect the other filters on a node of version 1.1', () => {
+          const result = getEmailSearchParametersFromNode(
+            contextWithFilters(1.1, { from: 'anna', subject: '', text: ' ' }),
+            ITEM_INDEX,
+          );
+          expect(result).toEqual({ from: 'anna' });
+        });
 
-        // Assert
-        // Empty strings should still be set (IMAP flow handles them)
-        expect(result.from).toBe('');
-        expect(result.to).toBe('');
+        it.each([undefined, 1])('are left to ImapFlow on a node of version %p', (typeVersion) => {
+          const result = getEmailSearchParametersFromNode(contextWithFilters(typeVersion, { from: '', to: '' }), ITEM_INDEX);
+          expect(result).toEqual({ from: '', to: '' });
+        });
       });
     });
 

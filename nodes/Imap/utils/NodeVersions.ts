@@ -55,6 +55,14 @@ export const VERSIONED_DEFAULTS = {
     { since: 1, value: 'ignore' },
     { since: 1.1, value: 'reject' },
   ],
+  /**
+   * What a search does with a text filter that is empty. In version 1 the search fails when the
+   * node has no other filter. Not a parameter.
+   */
+  emptySearchFilter: [
+    { since: 1, value: 'search' },
+    { since: 1.1, value: 'ignore' },
+  ],
 } satisfies Record<string, [VersionedDefault, VersionedDefault, ...VersionedDefault[]]>;
 
 export type VersionedParameterName = keyof typeof VERSIONED_DEFAULTS;

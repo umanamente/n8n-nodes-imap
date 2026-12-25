@@ -159,6 +159,21 @@ export function agentSafetyTests(getCredentials: (user: string) => ImapCredentia
       expect(items.map((item) => item.json)).toEqual([{ notice: UNTRUSTED_CONTENT_NOTICE, count: 0, items: [] }]);
     });
 
+    it('gets the newest emails when it leaves the only filter empty', async () => {
+      const items = await asAgent({
+        operation: 'getEmailsList',
+        mailboxPath: { value: 'INBOX' },
+        emailDateRange: {},
+        emailFlags: {},
+        // a model has to send a value for every field it defines
+        emailSearchFilters: { subject: '' },
+        limit: 3,
+      });
+      const answer = items[0].json as { count: number; items: Array<Record<string, unknown>> };
+      expect(answer.count).toBe(3);
+      expect(answer.items.map((email) => email.uid)).toEqual([...uids].reverse().slice(0, 3));
+    });
+
     it('gets the visible text of an email, without text that the sender hid from people', async () => {
       const items = await asAgent({
         operation: 'getEmail',
