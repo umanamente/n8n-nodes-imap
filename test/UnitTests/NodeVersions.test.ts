@@ -128,5 +128,20 @@ describe('NodeVersions', () => {
       expect(shown(1.1, false)).toBe(1);
       expect(shown(1.1, true)).toBe(1);
     });
+
+    it('sinceVersionOrAsTool() keeps the conditions of the parameter itself', () => {
+      const definitions = sinceVersionOrAsTool(1.1, [base]);
+      const shown = (version: number, asTool: boolean, mode: string) =>
+        definitions.filter((definition) => isShown(definition, version, { mode }, asTool)).length;
+      expect(shown(1, false, 'a')).toBe(0);
+      expect(shown(1, true, 'a')).toBe(1);
+      expect(shown(1, true, 'b')).toBe(0);
+      expect(shown(1.1, false, 'a')).toBe(1);
+      expect(shown(1.1, false, 'b')).toBe(0);
+      expect(shown(1.1, true, 'a')).toBe(1);
+      expect(shown(1.1, true, 'b')).toBe(0);
+      // the definition that was passed in is not modified
+      expect(base.displayOptions).toEqual({ show: { mode: ['a'] } });
+    });
   });
 });

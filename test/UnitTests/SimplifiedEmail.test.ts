@@ -1,4 +1,4 @@
-import { FetchMessageObject } from 'imapflow';
+import { FetchMessageObject, MessageStructureObject } from 'imapflow';
 import { IExecuteFunctions } from 'n8n-workflow';
 import { buildSimplifiedEmail, getMaxTextLength, maxTextLengthParameter } from '../../nodes/Imap/utils/SimplifiedEmail';
 import { createFakeMailboxClient, FakeEmail, multipartWithAttachment, singlePart } from '../TestUtils/FakeMailbox';
@@ -128,6 +128,52 @@ describe('buildSimplifiedEmail', () => {
   it('skips address entries without a name and an address', async () => {
     const { simplified } = await simplify({ uid: 11, envelope: { to: [{}, { address: 'a@example.com' }] } });
     expect(simplified.to).toEqual([{ address: 'a@example.com' }]);
+  });
+
+  it('reads a date that ImapFlow passes on as text', async () => {
+    // ImapFlow gives the text of the Date header when it cannot read it as a date
+    const readable = await simplify({ uid: 14, envelope: { date: 'Sat, 31 Jan 2026 09:30:00 +0000' } });
+    expect(readable.simplified.date).toBe('2026-01-31T09:30:00.000Z');
+    const unreadable = await simplify({ uid: 15, envelope: { date: 'yesterday at noon' } });
+    expect(unreadable.simplified.date).toBeNull();
+  });
+
+  it('returns no date for a date object that holds no date', async () => {
+    const { simplified } = await simplify({ uid: 16, envelope: { date: new Date('not a date') } });
+    expect(simplified.date).toBeNull();
+  });
+
+  it('returns empty text when the server gives no content for the body parts', async () => {
+    const { client, simplified } = await simplify({ ...baseEmail, parts: {} });
+    expect(client.download).toHaveBeenCalledTimes(2);
+    expect(simplified.text).toBe('');
+    expect(simplified.textTruncated).toBe(false);
+  });
+
+  it('returns no flags for an email that was fetched without them', async () => {
+    const { client } = createFakeMailboxClient([]);
+    const simplified = await buildSimplifiedEmail(context, client, { uid: 17 } as FetchMessageObject, 'INBOX', {
+      includeText: false,
+      maxTextLength: 2000,
+    });
+    expect(simplified.flags).toEqual([]);
+  });
+
+  it('gives null as the size of an attachment when the server does not state it', async () => {
+    const { simplified } = await simplify(
+      {
+        uid: 18,
+        bodyStructure: {
+          type: 'multipart/mixed',
+          childNodes: [
+            { part: '1', type: 'text/plain', encoding: '7bit', size: 100 },
+            { part: '2', type: 'application/pdf', disposition: 'attachment', dispositionParameters: { filename: 'scan.pdf' } },
+          ] as MessageStructureObject[],
+        },
+      },
+      { includeText: false, maxTextLength: 2000 },
+    );
+    expect(simplified.attachments).toEqual([{ partId: '2', filename: 'scan.pdf', type: 'application/pdf', size: null }]);
   });
 });
 

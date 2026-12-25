@@ -1,6 +1,7 @@
 import { IExecuteFunctions, INode, NodeOperationError } from 'n8n-workflow';
 import { deleteEmailOperation } from '../../nodes/Imap/operations/email/functions/EmailDelete';
 import {
+  describeSelection,
   getSingleEmailUid,
   parseUidSet,
   selectEmails,
@@ -279,6 +280,30 @@ describe('selectEmails', () => {
       const node = { type: TOOL_TYPE, typeVersion: 1, parameters: { emailUid: '1:*' } };
       await expect(select(contextFor('1:*', {}, node), [7]).selection).resolves.toMatchObject({ range: '1:*', report: {} });
     });
+  });
+});
+
+describe('describeSelection', () => {
+  it('gives the value as it was entered when it was passed on unchecked', () => {
+    expect(describeSelection({ input: '1:*', range: '1:*', report: {} })).toBe('1:*');
+  });
+
+  it('lists the emails that were selected', () => {
+    expect(describeSelection({ input: '8,7,99', range: '7:8', report: { uids: [7, 8], notFound: [99] } })).toBe('7, 8');
+  });
+
+  it('shortens a long list', () => {
+    const uids = Array.from({ length: 12 }, (_unused, index) => index + 1);
+    expect(describeSelection({ input: '1:12', range: '1:12', report: { uids, notFound: [] } })).toBe(
+      '1, 2, 3, 4, 5, 6, 7, 8, 9, 10 and 2 more',
+    );
+  });
+
+  it('lists exactly ten emails in full', () => {
+    const uids = Array.from({ length: 10 }, (_unused, index) => index + 1);
+    expect(describeSelection({ input: '1:10', range: '1:10', report: { uids, notFound: [] } })).toBe(
+      '1, 2, 3, 4, 5, 6, 7, 8, 9, 10',
+    );
   });
 });
 

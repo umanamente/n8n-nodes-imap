@@ -117,7 +117,8 @@ export function styleHidesContent(style: string): boolean {
     .replace(/\/\*[\s\S]*?(?:\*\/|$)/g, '')
     .replace(/\\([0-9a-f]{1,6})[ \t\n\r\f]?/gi, (_match, hex: string) => {
       const codePoint = parseInt(hex, 16);
-      return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : '';
+      // CSS reads an escape that names no character as U+FFFD
+      return codePoint > 0 && codePoint <= 0x10ffff ? String.fromCodePoint(codePoint) : '\uFFFD';
     })
     .replace(/\\([^\n\r\f])/g, '$1')
     .toLowerCase();

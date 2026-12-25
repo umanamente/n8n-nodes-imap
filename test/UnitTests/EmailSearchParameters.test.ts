@@ -158,6 +158,20 @@ describe('EmailSearchParameters', () => {
             getNodeParameter: (paramName: string) => (paramName === 'emailDateRange' ? dates : {}),
           }) as unknown as IExecuteFunctions;
 
+        it.each([undefined, 1, 1.1])('do not include date objects, which expressions can produce, on a node of version %p', (typeVersion) => {
+          const since = new Date('2026-01-31T00:00:00Z');
+          const before = new Date('2026-02-28T09:30:00Z');
+          const result = getEmailSearchParametersFromNode(contextWithDates(typeVersion, { since, before }), ITEM_INDEX);
+          expect(result.since).toEqual(since);
+          expect(result.before).toEqual(before);
+        });
+
+        it('include a date object that holds no date, on a node of version 1.1', () => {
+          expect(() =>
+            getEmailSearchParametersFromNode(contextWithDates(1.1, { since: new Date('last week') }), ITEM_INDEX),
+          ).toThrow('Since "Invalid Date" is not a date. Use a date such as 2026-01-31 or 2026-01-31T09:30:00Z.');
+        });
+
         it.each([undefined, 1])('are left to ImapFlow, which ignores them, on a node of version %p', (typeVersion) => {
           const result = getEmailSearchParametersFromNode(contextWithDates(typeVersion, { since: 'last week' }), ITEM_INDEX);
           expect(result.since).toBeInstanceOf(Date);

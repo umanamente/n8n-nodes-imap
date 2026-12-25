@@ -99,6 +99,16 @@ describe('Wrap Output for AI Agent', () => {
     expect(isAgentOutputEnabled(failing(TOOL_TYPE))).toBe(true);
     expect(isAgentOutputEnabled(failing(NODE_TYPE))).toBe(false);
   });
+
+  it.each(['false', 'true', 0, 1, null, {}])('follows the node type when the setting is %p, which is not true or false', (value) => {
+    const withValue = (type: string) =>
+      ({
+        getNode: () => ({ type }),
+        getNodeParameter: () => value,
+      }) as unknown as IExecuteFunctions;
+    expect(isAgentOutputEnabled(withValue(TOOL_TYPE))).toBe(true);
+    expect(isAgentOutputEnabled(withValue(NODE_TYPE))).toBe(false);
+  });
 });
 
 describe('wrapItemsForAgent', () => {

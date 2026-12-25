@@ -64,8 +64,11 @@ export function getMaxTextLength(context: IExecuteFunctions, itemIndex: number, 
   return maxTextLength;
 }
 
-function simplifyAddresses(addresses?: MessageAddressObject[]): IDataObject[] {
-  const simplified: IDataObject[] = [];
+/** An address of a simplified email. The name is left out when the email gives none. */
+type SimplifiedAddress = { name?: string; address: string };
+
+function simplifyAddresses(addresses?: MessageAddressObject[]): SimplifiedAddress[] {
+  const simplified: SimplifiedAddress[] = [];
   for (const entry of addresses ?? []) {
     const name = cleanHeaderText(entry.name);
     const address = cleanHeaderText(entry.address);
@@ -78,8 +81,8 @@ function simplifyAddresses(addresses?: MessageAddressObject[]): IDataObject[] {
 }
 
 /** Tells whether two address lists name the same mailboxes. */
-function sameAddresses(first: IDataObject[], second: IDataObject[]): boolean {
-  const addressesOf = (list: IDataObject[]) => list.map((entry) => String(entry.address ?? '').toLowerCase()).sort().join(',');
+function sameAddresses(first: SimplifiedAddress[], second: SimplifiedAddress[]): boolean {
+  const addressesOf = (list: SimplifiedAddress[]) => list.map((entry) => entry.address.toLowerCase()).sort().join(',');
   return addressesOf(first) === addressesOf(second);
 }
 

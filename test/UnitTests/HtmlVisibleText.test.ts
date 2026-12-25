@@ -144,6 +144,9 @@ describe('htmlToVisibleText', () => {
       ['a CSS comment in the style', '<div style="display:/* x */none">SECRET</div>'],
       ['a CSS escape in the style', '<div style="d\\69splay:n\\6f ne">SECRET</div>'],
       ['a second style attribute', '<div style="color:red" style="display:none">SECRET</div>'],
+      ['spaces around the equals sign', '<div style = "display:none">SECRET</div>'],
+      ['a line break after the equals sign', '<div style=\n\tdisplay:none>SECRET</div>'],
+      ['spaces around the equals sign of the hidden attribute', '<div hidden = "">SECRET</div>'],
       ['a later declaration that shows it again', '<div style="display:none;display:block">SECRET</div>'],
       ['visibility:hidden', '<p style="visibility:hidden">SECRET</p>'],
       ['visibility:collapse', '<p style="visibility:collapse">SECRET</p>'],
@@ -175,6 +178,9 @@ describe('htmlToVisibleText', () => {
       ['clipping without zero size', '<p style="overflow:hidden;max-height:40px">Shown</p>'],
       ['line-height:0', '<p style="line-height:0;margin:0;padding:0 10px">Shown</p>'],
       ['a property that only ends in display', '<p style="-x-display:none">Shown</p>'],
+      ['content-visibility:visible', '<p style="content-visibility:visible">Shown</p>'],
+      ['mso-hide:none', '<p style="mso-hide:none">Shown</p>'],
+      ['a CSS escape that names no character, which makes the value another word', '<p style="display:n\\0 one">Shown</p>'],
       ['a value that only contains none', '<p style="display:nonexistent;text-decoration:none">Shown</p>'],
       ['aria-hidden, which hides from screen readers only', '<p aria-hidden="true">Shown</p>'],
       ['a data attribute named hidden', '<p data-hidden="true" class="hidden">Shown</p>'],
@@ -221,6 +227,12 @@ describe('htmlToVisibleText', () => {
 
     it('ignores end tags that close nothing', () => {
       expect(visible('</div></p></b>Shown</span></html>')).toBe('Shown');
+    });
+
+    it('does not show end tags without a name, like browsers', () => {
+      expect(visible('Before</>After')).toBe('BeforeAfter');
+      expect(visible(`Before</ ${SECRET}>After`)).toBe('BeforeAfter');
+      expect(visible(`<div style="display:none">${SECRET}</ div>${SECRET}</div>After`)).toBe('After');
     });
 
     it('is not misled by end tags inside a hidden element', () => {
@@ -296,6 +308,7 @@ describe('styleHidesContent', () => {
     'display:none ! important',
     'color:red;;display:none',
     'visibility:hidden',
+    'content-visibility:hidden',
     'mso-hide:all',
     'opacity:0',
     'opacity:.0',
@@ -325,7 +338,21 @@ describe('styleHidesContent', () => {
     'overflow:visible;height:0',
     'background:url(display:none)',
     'visibility:visible',
+    'content-visibility:auto',
+    'content-visibility:visible',
+    'mso-hide:none',
   ])('is false for "%s"', (style) => {
     expect(styleHidesContent(style)).toBe(false);
+  });
+
+  it('reads CSS escapes like a browser', () => {
+    expect(styleHidesContent('d\\69splay:n\\6f ne')).toBe(true);
+    expect(styleHidesContent('display:n\\6fne')).toBe(true);
+    expect(styleHidesContent('displa\\y:non\\e')).toBe(false); // "\e" is a hexadecimal escape
+    expect(styleHidesContent('displa\\y:\\n\\o\\n\\65')).toBe(true);
+    // an escape that names no character becomes U+FFFD, so the value is not "none"
+    expect(styleHidesContent('display:n\\0 one')).toBe(false);
+    expect(styleHidesContent('display:n\\110000 one')).toBe(false);
+    expect(styleHidesContent('display:n\\ffffff one')).toBe(false);
   });
 });
