@@ -10,6 +10,8 @@ Move one or more messages to another folder in the same account. After the move,
 | --- | --- | --- |
 | Source Mailbox | `INBOX` | Choose the folder where you found the UIDs. |
 | Email UID | Empty | Enter one UID from the source folder or separate several UIDs with commas. |
+| Allowed UID Input | List of UIDs | Choose **List and Ranges** to also accept ranges such as `10:20`. See [Choosing messages by UID](../README.md#email-uid). |
+| Max Emails per Call | `10` | The node stops before it changes anything if **Email UID** selects more messages than this. |
 | Destination Mailbox | `INBOX` | Choose another folder that already exists in this account. |
 
 ## Example
@@ -24,11 +26,15 @@ If your server returns the old and new UIDs, you'll see a result like this.
 {
   "path": "INBOX",
   "destination": "Invoices",
-  "uidMap": { "1": 1 }
+  "uidMap": { "1": 1 },
+  "uids": [1],
+  "notFound": []
 }
 ```
 
 In `uidMap`, the key is the UID in the original folder. The value is the UID in the new folder. In this example, both folders happened to use the same number. The server may also return `uidValidity` for the new folder.
+
+`uids` lists the messages the node moved, by their UID in the source folder. `notFound` lists UIDs from your list that weren't there. If none of the UIDs exist, the node reports an error and moves nothing. A node of [version 1](../README.md#nodes-of-version-1) doesn't return these two fields.
 
 If you send several UIDs in one request, you still get one result item.
 

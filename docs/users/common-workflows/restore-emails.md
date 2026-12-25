@@ -36,7 +36,7 @@ If the header is missing, you can enter a known **Custom Date**. You can also ke
 
 ## Check the result
 
-Run **Get Many** in the destination folder. Under **Include Message Parts**, select **Internal Date** and **Flags**. Check the flags and compare the stored time with the date source you chose.
+Run **Get Many** in the destination folder. Set **Output** to **Raw**. Under **Include Message Parts**, select **Internal Date** and **Flags**. Check the flags and compare the stored time with the date source you chose.
 
 - The archive example shows that the message arrived at `08:10:00Z` on March 1, 2024.
 - The sender's header says `Thu, 29 Feb 2024 23:45:00 -0800`. In UTC, that's `07:45:00Z` on March 1.

@@ -8,7 +8,9 @@ export const createMailboxOperation: IResourceOperationDef = {
     name: 'Create',
     value: 'createMailbox',
     description: 'Create a new mailbox',
+    action: 'Create a mailbox',
   },
+  effect: 'write',
   parameters: [
     {
       displayName: 'Top Level Mailbox',

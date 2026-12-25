@@ -298,6 +298,10 @@ describe('markAsRead operation', () => {
 
 Update the main README.md to include your new operation in the operations list.
 
+### Step 6: Keep Saved Workflows and AI Agents Working
+
+Every operation declares an `action`, a `description` and an `effect` (`read`, `write` or `destructive`). Saved workflows and AI agents also depend on parameter names, defaults and output fields. Read [Compatibility and AI agent safety](docs/maintainers/compatibility.md) before you add an operation or a parameter or change a default.
+
 ## 📝 Pull Request Guidelines
 
 ### What to Include

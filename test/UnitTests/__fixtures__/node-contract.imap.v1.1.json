@@ -1,0 +1,1017 @@
+{
+  "node": "imap",
+  "version": 1.1,
+  "common": {
+    "authentication": [
+      {
+        "type": "options",
+        "default": "imapThisNode",
+        "values": [
+          "imapThisNode",
+          "coreImapAccount"
+        ]
+      }
+    ],
+    "resource": [
+      {
+        "type": "options",
+        "default": "mailbox",
+        "noDataExpression": true,
+        "values": [
+          "mailbox",
+          "email"
+        ]
+      }
+    ]
+  },
+  "defaultOperations": {
+    "mailbox": "loadMailboxList",
+    "email": "getEmailsList"
+  },
+  "operations": {
+    "mailbox.loadMailboxList": {
+      "includeStatusFields": [
+        {
+          "type": "multiOptions",
+          "default": [],
+          "values": [
+            "includeMessageCount",
+            "includeRecentCount",
+            "includeUnseenCount",
+            "includeUidNext",
+            "includeUidValidity",
+            "includeHighestModseq"
+          ]
+        }
+      ]
+    },
+    "mailbox.getMailboxQuota": {
+      "mailboxPath": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ]
+    },
+    "mailbox.getMailboxStatus": {
+      "mailboxPath": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ]
+    },
+    "mailbox.createMailbox": {
+      "topLevelMailbox": [
+        {
+          "type": "boolean",
+          "default": true,
+          "required": true
+        }
+      ],
+      "mailboxPath": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "modes": [
+            "list",
+            "path"
+          ],
+          "shownWhen": {
+            "topLevelMailbox": [
+              false
+            ]
+          }
+        }
+      ],
+      "mailboxName": [
+        {
+          "type": "string",
+          "default": "",
+          "required": true
+        }
+      ]
+    },
+    "mailbox.renameMailbox": {
+      "mailboxPath": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ],
+      "newMailboxName": [
+        {
+          "type": "string",
+          "default": "",
+          "required": true
+        }
+      ]
+    },
+    "email.getEmailsList": {
+      "mailboxPath": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ],
+      "emailDateRange": [
+        {
+          "type": "collection",
+          "default": {
+            "since": ""
+          },
+          "fields": {
+            "since": [
+              {
+                "type": "dateTime",
+                "default": ""
+              }
+            ],
+            "before": [
+              {
+                "type": "dateTime",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ],
+      "emailFlags": [
+        {
+          "type": "collection",
+          "default": {},
+          "fields": {
+            "answered": [
+              {
+                "type": "boolean",
+                "default": false
+              }
+            ],
+            "deleted": [
+              {
+                "type": "boolean",
+                "default": false
+              }
+            ],
+            "draft": [
+              {
+                "type": "boolean",
+                "default": false
+              }
+            ],
+            "flagged": [
+              {
+                "type": "boolean",
+                "default": true
+              }
+            ],
+            "recent": [
+              {
+                "type": "boolean",
+                "default": true
+              }
+            ],
+            "seen": [
+              {
+                "type": "boolean",
+                "default": false
+              }
+            ],
+            "customFlagSet": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ],
+            "customFlagNotSet": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ],
+      "emailSearchFilters": [
+        {
+          "type": "collection",
+          "default": {},
+          "fields": {
+            "bcc": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ],
+            "cc": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ],
+            "from": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ],
+            "subject": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ],
+            "text": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ],
+            "to": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ],
+            "uid": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ],
+      "limit": [
+        {
+          "type": "number",
+          "default": 50
+        }
+      ],
+      "emailOrder": [
+        {
+          "type": "options",
+          "default": "newestFirst",
+          "values": [
+            "newestFirst",
+            "oldestFirst"
+          ]
+        }
+      ],
+      "output": [
+        {
+          "type": "options",
+          "default": "simplified",
+          "noDataExpression": true,
+          "values": [
+            "simplified",
+            "raw"
+          ]
+        }
+      ],
+      "includeText": [
+        {
+          "type": "boolean",
+          "default": false,
+          "shownWhen": {
+            "output": [
+              "simplified"
+            ]
+          }
+        }
+      ],
+      "maxTextLength": [
+        {
+          "type": "number",
+          "default": 2000,
+          "noDataExpression": true,
+          "shownWhen": {
+            "output": [
+              "simplified"
+            ],
+            "includeText": [
+              true
+            ]
+          }
+        }
+      ],
+      "includeParts": [
+        {
+          "type": "multiOptions",
+          "default": [],
+          "values": [
+            "textContent",
+            "htmlContent",
+            "attachmentsInfo",
+            "flags",
+            "internalDate",
+            "size",
+            "bodyStructure",
+            "headers"
+          ],
+          "shownWhen": {
+            "output": [
+              "raw"
+            ]
+          }
+        }
+      ],
+      "includeAllHeaders": [
+        {
+          "type": "boolean",
+          "default": true,
+          "shownWhen": {
+            "includeParts": [
+              "headers"
+            ],
+            "output": [
+              "raw"
+            ]
+          }
+        }
+      ],
+      "headersToInclude": [
+        {
+          "type": "string",
+          "default": "",
+          "shownWhen": {
+            "includeParts": [
+              "headers"
+            ],
+            "includeAllHeaders": [
+              false
+            ],
+            "output": [
+              "raw"
+            ]
+          }
+        }
+      ]
+    },
+    "email.getEmail": {
+      "mailboxPath": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ],
+      "emailUid": [
+        {
+          "type": "string",
+          "default": "",
+          "required": true
+        }
+      ],
+      "maxTextLength": [
+        {
+          "type": "number",
+          "default": 20000,
+          "noDataExpression": true
+        }
+      ]
+    },
+    "email.downloadEml": {
+      "mailboxPath": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ],
+      "emailUid": [
+        {
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "outputToBinary": [
+        {
+          "type": "boolean",
+          "default": true
+        }
+      ],
+      "binaryPropertyName": [
+        {
+          "type": "string",
+          "default": "data",
+          "required": true,
+          "shownWhen": {
+            "outputToBinary": [
+              true
+            ]
+          }
+        }
+      ],
+      "includeInternalDate": [
+        {
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "includeFlags": [
+        {
+          "type": "boolean",
+          "default": false
+        }
+      ]
+    },
+    "email.downloadAttachment": {
+      "mailboxPath": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ],
+      "emailUid": [
+        {
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "allAttachments": [
+        {
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "partId": [
+        {
+          "type": "string",
+          "default": "",
+          "required": true,
+          "shownWhen": {
+            "allAttachments": [
+              false
+            ]
+          }
+        }
+      ],
+      "includeInlineAttachments": [
+        {
+          "type": "boolean",
+          "default": false,
+          "shownWhen": {
+            "allAttachments": [
+              true
+            ]
+          }
+        }
+      ]
+    },
+    "email.deleteEmail": {
+      "mailboxPath": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ],
+      "emailUid": [
+        {
+          "type": "string",
+          "default": "",
+          "required": true
+        }
+      ],
+      "uidInputMode": [
+        {
+          "type": "options",
+          "default": "uidList",
+          "noDataExpression": true,
+          "values": [
+            "uidList",
+            "uidRanges"
+          ]
+        }
+      ],
+      "maxEmailsPerCall": [
+        {
+          "type": "number",
+          "default": 10,
+          "noDataExpression": true
+        }
+      ]
+    },
+    "email.moveEmail": {
+      "sourceMailbox": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ],
+      "emailUid": [
+        {
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "uidInputMode": [
+        {
+          "type": "options",
+          "default": "uidList",
+          "noDataExpression": true,
+          "values": [
+            "uidList",
+            "uidRanges"
+          ]
+        }
+      ],
+      "maxEmailsPerCall": [
+        {
+          "type": "number",
+          "default": 10,
+          "noDataExpression": true
+        }
+      ],
+      "destinationMailbox": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ]
+    },
+    "email.copyEmail": {
+      "sourceMailbox": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ],
+      "emailUid": [
+        {
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "uidInputMode": [
+        {
+          "type": "options",
+          "default": "uidList",
+          "noDataExpression": true,
+          "values": [
+            "uidList",
+            "uidRanges"
+          ]
+        }
+      ],
+      "maxEmailsPerCall": [
+        {
+          "type": "number",
+          "default": 10,
+          "noDataExpression": true
+        }
+      ],
+      "destinationMailbox": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ]
+    },
+    "email.setEmailFlags": {
+      "mailboxPath": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ],
+      "emailUid": [
+        {
+          "type": "string",
+          "default": ""
+        }
+      ],
+      "uidInputMode": [
+        {
+          "type": "options",
+          "default": "uidList",
+          "noDataExpression": true,
+          "values": [
+            "uidList",
+            "uidRanges"
+          ]
+        }
+      ],
+      "maxEmailsPerCall": [
+        {
+          "type": "number",
+          "default": 10,
+          "noDataExpression": true
+        }
+      ],
+      "flags": [
+        {
+          "type": "collection",
+          "default": [],
+          "required": true,
+          "fields": {
+            "\\Answered": [
+              {
+                "type": "boolean",
+                "default": false
+              }
+            ],
+            "\\Deleted": [
+              {
+                "type": "boolean",
+                "default": false
+              }
+            ],
+            "\\Draft": [
+              {
+                "type": "boolean",
+                "default": false
+              }
+            ],
+            "\\Flagged": [
+              {
+                "type": "boolean",
+                "default": false
+              }
+            ],
+            "\\Seen": [
+              {
+                "type": "boolean",
+                "default": false
+              }
+            ],
+            "setFlags": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ],
+            "removeFlags": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "email.createDraft": {
+      "destinationMailbox": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ],
+      "inputFormat": [
+        {
+          "type": "options",
+          "default": "fields",
+          "values": [
+            "fields",
+            "rfc822"
+          ]
+        }
+      ],
+      "subject": [
+        {
+          "type": "string",
+          "default": "",
+          "shownWhen": {
+            "inputFormat": [
+              "fields"
+            ]
+          }
+        }
+      ],
+      "from": [
+        {
+          "type": "string",
+          "default": "",
+          "shownWhen": {
+            "inputFormat": [
+              "fields"
+            ]
+          }
+        }
+      ],
+      "to": [
+        {
+          "type": "string",
+          "default": "",
+          "shownWhen": {
+            "inputFormat": [
+              "fields"
+            ]
+          }
+        }
+      ],
+      "text": [
+        {
+          "type": "string",
+          "default": "",
+          "shownWhen": {
+            "inputFormat": [
+              "fields"
+            ]
+          }
+        }
+      ],
+      "rfc822": [
+        {
+          "type": "string",
+          "default": "",
+          "required": true,
+          "shownWhen": {
+            "inputFormat": [
+              "rfc822"
+            ]
+          }
+        }
+      ]
+    },
+    "email.appendEmail": {
+      "destinationMailbox": [
+        {
+          "type": "resourceLocator",
+          "default": {
+            "mode": "list",
+            "value": "INBOX"
+          },
+          "required": true,
+          "modes": [
+            "list",
+            "path"
+          ]
+        }
+      ],
+      "appendInputFormat": [
+        {
+          "type": "options",
+          "default": "binary",
+          "values": [
+            "binary",
+            "rfc822"
+          ]
+        }
+      ],
+      "inputBinaryField": [
+        {
+          "type": "string",
+          "default": "data",
+          "required": true,
+          "shownWhen": {
+            "appendInputFormat": [
+              "binary"
+            ]
+          }
+        }
+      ],
+      "appendRfc822": [
+        {
+          "type": "string",
+          "default": "={{ $json.emlContent }}",
+          "required": true,
+          "shownWhen": {
+            "appendInputFormat": [
+              "rfc822"
+            ]
+          }
+        }
+      ],
+      "internalDateSource": [
+        {
+          "type": "options",
+          "default": "server",
+          "values": [
+            "server",
+            "original",
+            "header",
+            "custom"
+          ]
+        }
+      ],
+      "customDate": [
+        {
+          "type": "dateTime",
+          "default": "",
+          "shownWhen": {
+            "internalDateSource": [
+              "custom"
+            ]
+          }
+        }
+      ],
+      "ifDateIsMissing": [
+        {
+          "type": "options",
+          "default": "error",
+          "values": [
+            "error",
+            "header",
+            "server"
+          ],
+          "shownWhen": {
+            "internalDateSource": [
+              "original",
+              "custom"
+            ]
+          }
+        },
+        {
+          "type": "options",
+          "default": "error",
+          "values": [
+            "error",
+            "server"
+          ],
+          "hiddenWhen": {
+            "internalDateSource": [
+              {
+                "_cnd": {
+                  "not": "header"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "markAsDraft": [
+        {
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "appendFlags": [
+        {
+          "type": "collection",
+          "default": {},
+          "fields": {
+            "\\Answered": [
+              {
+                "type": "boolean",
+                "default": true
+              }
+            ],
+            "\\Deleted": [
+              {
+                "type": "boolean",
+                "default": false
+              }
+            ],
+            "\\Flagged": [
+              {
+                "type": "boolean",
+                "default": true
+              }
+            ],
+            "mailboxKeywords": [
+              {
+                "type": "multiOptions",
+                "default": [],
+                "values": []
+              }
+            ],
+            "preserve": [
+              {
+                "type": "options",
+                "default": "standard",
+                "values": [
+                  "none",
+                  "standard",
+                  "keywords"
+                ]
+              }
+            ],
+            "removeFlags": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ],
+            "\\Seen": [
+              {
+                "type": "boolean",
+                "default": true
+              }
+            ],
+            "setFlags": [
+              {
+                "type": "string",
+                "default": ""
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

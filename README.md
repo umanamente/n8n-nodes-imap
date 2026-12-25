@@ -8,6 +8,7 @@ Connect your email account to [n8n](https://n8n.io/) using IMAP. You can read me
 
 - Find messages by sender, recipient, subject, body text, date or flags.
 - Read plain text, HTML and message headers.
+- Let an AI agent read and organize a mailbox, with limits that you set.
 - Download selected attachments or all attachments at once.
 - Save complete messages as EML files, including attachments.
 - Restore messages from EML files.
@@ -34,7 +35,7 @@ Review the notice and select **Install**.
 
 Unfortunately, this node isn't available on n8n Cloud yet.
 
-It uses external libraries (`imapflow`, `nodemailer`, `libmime` and `@zone-eu/mailsplit`). The current [n8n rules for verifying community nodes](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines/) don't allow external libraries.
+It uses external libraries (`imapflow`, `nodemailer`, `libmime`, `@zone-eu/mailsplit` and `he`). The current [n8n rules for verifying community nodes](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines/) don't allow external libraries.
 
 You can use this node if you host n8n yourself, including in Docker. We'd be happy to support n8n Cloud if the rules change.
 
@@ -82,6 +83,7 @@ Click an operation name to see its settings, examples and results.
 | Operation | Description |
 | --- | --- |
 | [Get Many](docs/users/operations/email/get-many/README.md) | Find messages in a folder. Choose your search filters, how many messages to return and which details to include. |
+| [Get](docs/users/operations/email/get/README.md) | Get one message with its text and a list of its attachments. |
 | [Download as EML](docs/users/operations/email/download-as-eml/README.md) | Download a complete message with its attachments as an EML file or RFC822 text. You can also get the original delivery time and flags. |
 | [Download Attachment](docs/users/operations/email/download-attachment/README.md) | Download selected attachments or all attachments from a message. You can include embedded images. |
 | [Delete](docs/users/operations/email/delete/README.md) | Permanently delete one or more messages. |
@@ -120,6 +122,7 @@ To create messages with HTML and attachments, you can use [n8n-nodes-eml](https:
 | [Getting Started](docs/users/getting-started.md) | How to install the node, connect your account and read your first message. |
 | [Operations](docs/users/operations/README.md) | What each operation does, which settings to use and what it returns. |
 | [Common Workflows](docs/users/common-workflows/README.md) | How to build workflows for common email tasks. |
+| [Use with AI Agents](docs/users/ai-agents.md) | How to add IMAP as a tool for an AI agent, what the node protects and which risks remain. |
 | [Understanding IMAP](docs/users/understanding-imap.md) | What UIDs, flags and EML files are, and why the sent and received dates can differ. |
 | [Best Practices](docs/users/best-practices.md) | How to process large amounts of email, save attachments and avoid duplicates. |
 | [Troubleshooting](docs/users/troubleshooting.md) | How to fix common problems and use debug mode. |

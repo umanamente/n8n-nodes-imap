@@ -42,7 +42,7 @@ Already using the built-in **Email Trigger (IMAP)** node? Set **Credential Type*
 2. Select the folder with your test message.
 3. Set **Limit** to `1`, leave the filters empty and run the node again.
 
-You should see one item with `mailboxPath`, `uid` and an `envelope` with details about the message. An empty folder returns no items.
+You should see one item with `mailboxPath`, `uid` and details about the message, such as `subject` and `from`. An empty folder returns no items.
 
 Keep the Manual Trigger connected directly to the IMAP node for this first search. If you feed the folder list into a search, n8n runs the search once for each folder in the list.
 

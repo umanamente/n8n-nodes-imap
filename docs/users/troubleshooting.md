@@ -21,9 +21,21 @@ Try to reproduce the problem with a **Manual Trigger** and one test message with
 | Get Many returns nothing | Remove one filter at a time. Each message must match every filter. Check the [date range](operations/email/get-many/README.md#date-range), especially the time and time zone of **Before**. |
 | Read messages are missing | Remove **Is Seen (Read)** to find both read and unread messages. If you add the filter and turn it off, you get only unread messages. |
 | A UID no longer works | Search the same account and folder again. Check whether the message moved or the folder's [UIDVALIDITY](understanding-imap.md#uids-and-uidvalidity) changed. |
-| An attachment is missing | Check **Attachments Info** for this message. To download embedded files, turn on **All Attachments** and **Include Inline Attachments**. |
+| An attachment is missing | Check the `attachments` list that **Get Many** returns for this message. To download embedded files, turn on **All Attachments** and **Include Inline Attachments**. |
+| Get Many has no Include Message Parts setting | Set **Output** to **Raw**. The setting appears only for raw output. |
+| `envelope`, `textContent` or `attachmentsInfo` is missing | These fields belong to the raw output of **Get Many**. Set **Output** to **Raw**, or use the fields of the [simplified output](operations/email/get-many/README.md#simplified-output). |
+| Since or Before is not a date | The expression in the date field returned something else. Check its result and use a date such as `2026-01-31` or `2026-01-31T09:30:00Z`. |
 | Characters change during import | Keep the file in binary form all the way from **Download as EML** to **Append Email**. Converting it to UTF-8 text can change the original bytes. |
 | n8n runs out of memory on large messages | Lower the search limit, request fewer parts of each message and work in [small batches](best-practices.md#control-how-much-data-enters-the-workflow). |
+
+## Changing messages
+
+| Symptom | What to check |
+| --- | --- |
+| Email UID contains a range | Enter one UID or a list such as `12,15,19`. To use ranges such as `10:20`, set **Allowed UID Input** to **List and Ranges**. Ranges are never accepted when an AI model fills in **Email UID**. |
+| Email UID selects more emails than the limit | Send fewer UIDs per item or raise **Max Emails per Call**. See [Choosing messages by UID](operations/email/README.md#email-uid). |
+| No email with this UID was found | UIDs belong to one folder. Check that the UID comes from this folder and that nobody moved or deleted the message after your search. |
+| I can't find IMAP Tool for my AI Agent | Update the package and see [Add IMAP as a tool](ai-agents.md#add-imap-as-a-tool). Older n8n versions need an environment variable for community nodes. |
 
 ## Storing messages
 

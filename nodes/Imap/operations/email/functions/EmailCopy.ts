@@ -7,6 +7,11 @@ import {
 } from '../../../utils/SearchFieldParameters';
 import { ImapFlowErrorCatcher, NodeImapError } from '../../../utils/ImapUtils';
 import { cloneImapResultForJson } from '../../../utils/ImapSerialization';
+import {
+  describeSelection,
+  emailUidSelectionParameters,
+  selectEmails,
+} from '../../../utils/EmailUidSelection';
 
 const PARAM_NAME_SOURCE_MAILBOX = 'sourceMailbox';
 const PARAM_NAME_DESTINATION_MAILBOX = 'destinationMailbox';
@@ -15,7 +20,10 @@ export const copyEmailOperation: IResourceOperationDef = {
   operation: {
     name: 'Copy',
     value: 'copyEmail',
+    action: 'Copy an email',
+    description: 'Copy one or more emails to another mailbox',
   },
+  effect: 'write',
   parameters: [
     {
       ...parameterSelectMailbox,
@@ -23,14 +31,10 @@ export const copyEmailOperation: IResourceOperationDef = {
       description: 'Select the source mailbox',
       name: PARAM_NAME_SOURCE_MAILBOX,
     },
-    {
-      displayName: 'Email UID',
-      name: 'emailUid',
-      type: 'string',
-      default: '',
+    ...emailUidSelectionParameters({
       description: 'UID of the email to copy',
       hint: 'You can use comma separated list of UIDs to copy multiple emails at once',
-    },
+    }),
     {
       ...parameterSelectMailbox,
       displayName: 'Destination Mailbox',
@@ -57,17 +61,17 @@ export const copyEmailOperation: IResourceOperationDef = {
       PARAM_NAME_DESTINATION_MAILBOX,
     );
 
-    const emailUid = context.getNodeParameter('emailUid', itemIndex) as string;
+    await client.mailboxOpen(sourceMailboxPath, { readOnly: false });
+
+    const selection = await selectEmails(context, client, itemIndex, sourceMailboxPath);
 
     logger.info(
-      `Copying email "${emailUid}" from "${sourceMailboxPath}" to "${destinationMailboxPath}"`,
+      `Copying email "${describeSelection(selection)}" from "${sourceMailboxPath}" to "${destinationMailboxPath}"`,
     );
-
-    await client.mailboxOpen(sourceMailboxPath, { readOnly: false });
 
     ImapFlowErrorCatcher.getInstance(client).startErrorCatching();
 
-    const resp = await client.messageCopy(emailUid, destinationMailboxPath, {
+    const resp = await client.messageCopy(selection.range, destinationMailboxPath, {
       uid: true,
     });
 
@@ -76,7 +80,7 @@ export const copyEmailOperation: IResourceOperationDef = {
       throw new NodeImapError(context.getNode(), 'Email copy operation failed', errors);
     }
 
-    var item_json = cloneImapResultForJson(resp);
+    var item_json = { ...cloneImapResultForJson(resp), ...selection.report };
 
     returnData.push({
       json: item_json,

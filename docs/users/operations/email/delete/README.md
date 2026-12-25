@@ -15,6 +15,8 @@ Permanently delete one or more messages from a folder.
 | --- | --- | --- |
 | Mailbox | `INBOX` | Choose the folder that holds the messages. Double-check its full path. |
 | Email UID | Empty | Required. Enter one UID from this folder or separate several UIDs with commas. |
+| Allowed UID Input | List of UIDs | Choose **List and Ranges** to also accept ranges such as `10:20`. See [Choosing messages by UID](../README.md#email-uid). |
+| Max Emails per Call | `10` | The node stops before it changes anything if **Email UID** selects more messages than this. |
 
 ## Example with a disposable copy
 
@@ -25,14 +27,18 @@ Permanently delete one or more messages from a folder.
 If the message has the numeric UID `1`, a successful request returns one item.
 
 ```json
-{ "uid": 1, "deleted": true }
+{ "uid": 1, "deleted": true, "uids": [1], "notFound": [] }
 ```
 
 Run [Mailbox → Get Status](../../mailbox/get-status/README.md) again for `Sandbox`. It should now contain zero messages. The original stays in the other folder.
 
 ## If the result is unclear
 
-The `uid` field repeats what you entered, including the full list if you supplied several UIDs. A success result tells you the server accepted the command. To see which messages it actually removed, compare the folder contents before and after the run.
+The `uid` field repeats what you entered, including the full list if you supplied several UIDs. `uids` lists the messages the node deleted. `notFound` lists UIDs from your list that weren't in the folder.
+
+If none of the UIDs exist, the node reports an error and deletes nothing. If **Email UID** selects more messages than **Max Emails per Call**, the node also stops before it deletes anything.
+
+A node of [version 1](../README.md#nodes-of-version-1) returns only `uid` and `deleted`. Its success result tells you the server accepted the command. To see which messages it removed, compare the folder contents before and after the run.
 
 If the server refuses the command, check that you have permission to mark messages for deletion and remove them permanently (expunge).
 

@@ -44,6 +44,8 @@ nodes/Imap/operations/
 3. **Add comprehensive tests** (unit + integration)
 4. **Update documentation** if user-facing
 
+Saved workflows and AI agents depend on parameter names, defaults and output fields. Read [Compatibility and AI agent safety](docs/maintainers/compatibility.md) before you add an operation or a parameter or change a default.
+
 See [CONTRIBUTING.md](CONTRIBUTING.md#adding-new-operations) for detailed instructions.
 
 ## Testing Strategy

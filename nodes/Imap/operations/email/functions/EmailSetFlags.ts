@@ -4,6 +4,7 @@ import { IResourceOperationDef } from "../../../utils/CommonDefinitions";
 import { getMailboxPathFromNodeParameter, parameterSelectMailbox } from '../../../utils/SearchFieldParameters';
 import { ImapFlowErrorCatcher, NodeImapError } from "../../../utils/ImapUtils";
 import { ImapFlags, splitCustomFlags } from '../../../utils/EmailFlags';
+import { describeSelection, emailUidSelectionParameters, selectEmails } from '../../../utils/EmailUidSelection';
 export { ImapFlags } from '../../../utils/EmailFlags';
 
 const KEY_SET_CUSTOM_FLAGS = 'setFlags';
@@ -13,21 +14,19 @@ export const setEmailFlagsOperation: IResourceOperationDef = {
   operation: {
     name: 'Set Flags',
     value: 'setEmailFlags',
+    action: 'Set flags on an email',
     description: 'Set flags on an email like "Seen" or "Flagged"',
   },
+  effect: 'write',
   parameters: [
     {
       ...parameterSelectMailbox,
       description: 'Select the mailbox',
     },
-    {
-      displayName: 'Email UID',
-      name: 'emailUid',
-      type: 'string',
-      default: '',
+    ...emailUidSelectionParameters({
       description: 'UID of the email to set flags',
       hint: 'You can use comma separated list of UIDs',
-    },
+    }),
     {
       displayName: 'Flags',
       name: 'flags',
@@ -96,7 +95,6 @@ export const setEmailFlagsOperation: IResourceOperationDef = {
     var returnData: INodeExecutionData[] = [];
 
     const mailboxPath = getMailboxPathFromNodeParameter(context, itemIndex);
-    const emailUid = context.getNodeParameter('emailUid', itemIndex) as string;
     const flags = context.getNodeParameter('flags', itemIndex) as IDataObject;
 
     let flagsToSet: string[] = [];
@@ -126,14 +124,18 @@ export const setEmailFlagsOperation: IResourceOperationDef = {
     // in case a flag is both in set and remove, remove it from remove
     flagsToRemove = flagsToRemove.filter(f => !flagsToSet.includes(f));
 
+    await client.mailboxOpen(mailboxPath, { readOnly: false });
+
+    const selection = await selectEmails(context, client, itemIndex, mailboxPath);
+    const emailUid = selection.range;
+
     // prepare return data
     let jsonData: IDataObject = {
-      uid: emailUid,
+      uid: selection.input as string,
+      ...selection.report,
     };
 
-    logger.info(`Setting flags "${flagsToSet.join(',')}" and removing flags "${flagsToRemove.join(',')}" on email "${emailUid}"`);
-
-    await client.mailboxOpen(mailboxPath, { readOnly: false });
+    logger.info(`Setting flags "${flagsToSet.join(',')}" and removing flags "${flagsToRemove.join(',')}" on email "${describeSelection(selection)}"`);
 
     if (flagsToSet.length > 0) {
       ImapFlowErrorCatcher.getInstance(client).startErrorCatching();

@@ -291,7 +291,8 @@ describe('Imap Node - exceptions handling', () => {
         executeImapAction: async () => {
           return null;
         },
-        operation: { name: 'Test Null', value: 'testNull' },
+        operation: { name: 'Test Null', value: 'testNull', action: 'Test Null', description: 'Test Null' },
+        effect: 'read',
         parameters: [],
       };
 
@@ -312,7 +313,8 @@ describe('Imap Node - exceptions handling', () => {
       }));
       const mockHandler: IResourceOperationDef = {
         executeImapAction: async () => null,
-        operation: { name: 'Test', value: 'test' },
+        operation: { name: 'Test', value: 'test', action: 'Test', description: 'Test' },
+        effect: 'read',
         parameters: [],
       };
 
@@ -341,7 +343,8 @@ describe('Imap Node - exceptions handling', () => {
       mockImapClient.logout.mockRejectedValue(logoutError);
       const mockHandler: IResourceOperationDef = {
         executeImapAction: jest.fn().mockResolvedValue(null),
-        operation: { name: 'Test', value: 'test' },
+        operation: { name: 'Test', value: 'test', action: 'Test', description: 'Test' },
+        effect: 'read',
         parameters: [],
       };
 
@@ -361,7 +364,8 @@ describe('Imap Node - exceptions handling', () => {
         executeImapAction: async () => {
           throw new Error('Operation failed');
         },
-        operation: { name: 'Test', value: 'test' },
+        operation: { name: 'Test', value: 'test', action: 'Test', description: 'Test' },
+        effect: 'read',
         parameters: [],
       };
 
@@ -388,7 +392,8 @@ describe('Imap Node - exceptions handling', () => {
         executeImapAction: async () => {
           throw Error();
         },
-        operation: { name: 'Test Null', value: 'testNull' },
+        operation: { name: 'Test Null', value: 'testNull', action: 'Test Null', description: 'Test Null' },
+        effect: 'read',
         parameters: [],
       };
 
@@ -415,7 +420,8 @@ describe('Imap Node - exceptions handling', () => {
           executeImapAction: async () => {
             throw new Error('Simulated operation failure for continue on fail test');
           },
-          operation: { name: 'Test Error', value: 'testError' },
+          operation: { name: 'Test Error', value: 'testError', action: 'Test Error', description: 'Test Error' },
+          effect: 'read',
           parameters: [],
         };
 
@@ -448,7 +454,8 @@ describe('Imap Node - exceptions handling', () => {
           executeImapAction: async () => {
             throw new Error('Simulated operation failure for continue on fail disabled test');
           },
-          operation: { name: 'Test Error', value: 'testError' },
+          operation: { name: 'Test Error', value: 'testError', action: 'Test Error', description: 'Test Error' },
+          effect: 'read',
           parameters: [],
         };
         // Act & Assert

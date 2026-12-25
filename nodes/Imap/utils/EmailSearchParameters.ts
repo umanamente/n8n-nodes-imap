@@ -1,5 +1,6 @@
 import { SearchObject } from "imapflow";
-import { IDataObject, IExecuteFunctions, INodeProperties } from "n8n-workflow";
+import { IDataObject, IExecuteFunctions, INodeProperties, NodeOperationError } from "n8n-workflow";
+import { getVersionedBehaviour } from "./NodeVersions";
 
 enum EmailFlags {
   Answered = 'answered',
@@ -180,6 +181,26 @@ export const emailSearchParameters : INodeProperties[] = [
   },
 ];
 
+/**
+ * Reads a date of the Date Range filter.
+ *
+ * ImapFlow leaves a filter out when its value is not a date, so the search then returns emails
+ * of any date. Nodes of version 1 keep that. Newer nodes fail and name the field and the
+ * expected format, so that a person, or an AI model that supplied the value, can correct it.
+ */
+function toSearchDate(context: IExecuteFunctions, itemIndex: number, fieldName: string, value: unknown): Date {
+  const date = value instanceof Date ? value : new Date(value as string | number);
+  if (Number.isNaN(date.getTime()) && getVersionedBehaviour(context, 'invalidSearchDate') === 'reject') {
+    const shown = String(value).slice(0, 60);
+    throw new NodeOperationError(
+      context.getNode(),
+      `${fieldName} "${shown}" is not a date. Use a date such as 2026-01-31 or 2026-01-31T09:30:00Z.`,
+      { itemIndex },
+    );
+  }
+  return date;
+}
+
 export function getEmailSearchParametersFromNode(context: IExecuteFunctions, itemIndex: number): SearchObject {
   var searchObject: SearchObject = {};
 
@@ -189,10 +210,10 @@ export function getEmailSearchParametersFromNode(context: IExecuteFunctions, ite
   const before = emailDateRangeObj['before'] as string;
 
   if (since) {
-    searchObject.since = new Date(since);
+    searchObject.since = toSearchDate(context, itemIndex, 'Since', since);
   }
   if (before) {
-    searchObject.before = new Date(before);
+    searchObject.before = toSearchDate(context, itemIndex, 'Before', before);
   }
 
   // flags

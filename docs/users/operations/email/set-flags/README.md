@@ -10,6 +10,8 @@ Change the flags on messages already in a folder. The node only changes the flag
 | --- | --- | --- |
 | Mailbox | `INBOX` | Select the folder that contains the messages. |
 | Email UID | Empty | Enter one UID from this folder or separate several UIDs with commas. |
+| Allowed UID Input | List of UIDs | Choose **List and Ranges** to also accept ranges such as `10:20`. See [Choosing messages by UID](../README.md#email-uid). |
+| Max Emails per Call | `10` | The node stops before it changes anything if **Email UID** selects more messages than this. |
 | Flags | Empty | Choose **Add Flag** and select the flags you want to change. |
 
 Each standard flag starts off when you add it. **On** sets the flag. **Off** clears it. To leave a flag as it is, leave it out of the list.
@@ -33,13 +35,15 @@ Both keyword fields start empty. If you enter the same keyword with the same spe
 3. Add **Seen** and turn it on.
 4. Enter `Reviewed` in **Set Custom Flags** and `Pending` in **Remove Custom Flags**. Run the node.
 
-The result contains the UID you entered. Here's the output for the numeric UID `1`.
+The result contains the UID you entered and the messages the node changed. Here's the output for the numeric UID `1`.
 
 ```json
-{ "uid": 1 }
+{ "uid": 1, "uids": [1], "notFound": [] }
 ```
 
-To check the changes, search the folder again with **Search Filters → UID**. Select **Include Message Parts → Flags**. If the server supports these keywords, you should see `\Seen` and `Reviewed`. The `Pending` keyword should be gone.
+`notFound` lists UIDs from your list that weren't in the folder. If none of the UIDs exist, the node reports an error and changes nothing. A node of [version 1](../README.md#nodes-of-version-1) returns only `uid`.
+
+To check the changes, search the folder again with **Search Filters → UID** and look at `flags`. If the server supports these keywords, you should see `\Seen` and `Reviewed`. The `Pending` keyword should be gone.
 
 ## If only some changes applied
 

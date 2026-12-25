@@ -4,24 +4,25 @@ import { IResourceOperationDef } from "../../../utils/CommonDefinitions";
 import { getMailboxPathFromNodeParameter, parameterSelectMailbox } from "../../../utils/SearchFieldParameters";
 import { ImapFlowErrorCatcher, NodeImapError } from '../../../utils/ImapUtils';
 import { serializeInternalDate } from '../../../utils/EmailInternalDate';
+import { getSingleEmailUid, singleEmailUidParameter } from '../../../utils/EmailUidSelection';
 
 export const downloadOperation: IResourceOperationDef = {
   operation: {
     name: 'Download as EML',
     value: 'downloadEml',
+    action: 'Download an email as EML',
+    description: 'Download the complete source of an email as an EML file',
   },
+  effect: 'read',
+  returnsEmailContent: true,
   parameters: [
     {
       ...parameterSelectMailbox,
       description: 'Select the mailbox',
     },
-    {
-      displayName: 'Email UID',
-      name: 'emailUid',
-      type: 'string',
-      default: '',
+    singleEmailUidParameter({
       description: 'UID of the email to download',
-    },
+    }),
     {
       displayName: 'Output to Binary Data',
       name: 'outputToBinary',
@@ -64,7 +65,7 @@ export const downloadOperation: IResourceOperationDef = {
 
     await client.mailboxOpen(mailboxPath, { readOnly: true });
 
-    const emailUid = context.getNodeParameter('emailUid', itemIndex) as string;
+    const emailUid = getSingleEmailUid(context, itemIndex);
     const outputToBinary = context.getNodeParameter('outputToBinary', itemIndex, true) as boolean;
     const binaryPropertyName = context.getNodeParameter('binaryPropertyName', itemIndex, 'data',) as string;
 

@@ -151,6 +151,38 @@ describe('EmailSearchParameters', () => {
         expect(result.before).toEqual(new Date(beforeDate));
       });
 
+      describe('values that are not dates', () => {
+        const contextWithDates = (typeVersion: number | undefined, dates: Record<string, unknown>) =>
+          ({
+            getNode: () => ({ name: 'Imap Test Node', typeVersion }),
+            getNodeParameter: (paramName: string) => (paramName === 'emailDateRange' ? dates : {}),
+          }) as unknown as IExecuteFunctions;
+
+        it.each([undefined, 1])('are left to ImapFlow, which ignores them, on a node of version %p', (typeVersion) => {
+          const result = getEmailSearchParametersFromNode(contextWithDates(typeVersion, { since: 'last week' }), ITEM_INDEX);
+          expect(result.since).toBeInstanceOf(Date);
+          expect(Number.isNaN((result.since as Date).getTime())).toBe(true);
+        });
+
+        it.each([
+          ['since', 'Since'],
+          ['before', 'Before'],
+        ])('are rejected in "%s" on a node of version 1.1', (field, label) => {
+          expect(() =>
+            getEmailSearchParametersFromNode(contextWithDates(1.1, { [field]: 'last week' }), ITEM_INDEX),
+          ).toThrow(`${label} "last week" is not a date. Use a date such as 2026-01-31 or 2026-01-31T09:30:00Z.`);
+        });
+
+        it('do not affect valid dates on a node of version 1.1', () => {
+          const result = getEmailSearchParametersFromNode(
+            contextWithDates(1.1, { since: '2026-01-31', before: '2026-02-28T09:30:00Z' }),
+            ITEM_INDEX,
+          );
+          expect(result.since).toEqual(new Date('2026-01-31'));
+          expect(result.before).toEqual(new Date('2026-02-28T09:30:00Z'));
+        });
+      });
+
       it('should ignore empty string date values', () => {
         // Arrange
         mockContext.getNodeParameter.mockImplementation((paramName: string) => {

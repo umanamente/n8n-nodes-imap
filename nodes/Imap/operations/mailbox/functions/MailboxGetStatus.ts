@@ -9,7 +9,9 @@ export const getMailboxStatusOperation: IResourceOperationDef = {
     name: 'Get Status',
     value: 'getMailboxStatus',
     description: 'Get status of a single mailbox',
+    action: 'Get the status of a mailbox',
   },
+  effect: 'read',
   parameters: [
     {
       ...parameterSelectMailbox,

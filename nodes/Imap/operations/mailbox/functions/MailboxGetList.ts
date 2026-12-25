@@ -17,7 +17,9 @@ export const getMailboxListOperation: IResourceOperationDef = {
     name: 'Get Many',
     description: 'Get a list of mailboxes',
     value: 'loadMailboxList',
+    action: 'Get many mailboxes',
   },
+  effect: 'read',
   parameters: [
     {
       displayName: 'Including status fields might slow down the response',
