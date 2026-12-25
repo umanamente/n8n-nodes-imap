@@ -13,7 +13,12 @@ npm run test:watch
 
 # Run tests with coverage report
 npm run test:coverage
+
+# Run the real IMAP server tests against the built package (after npm run build)
+npm run test:package
 ```
+
+`npm test` runs the TypeScript sources. The published package holds the compiled node with its own copies of the libraries, so `npm run test:package` repeats the GreenMail, Dovecot and contract tests with the node class taken from `dist`. See [Packaging and updates](../docs/maintainers/packaging.md).
 
 ## Real IMAP integration tests
 

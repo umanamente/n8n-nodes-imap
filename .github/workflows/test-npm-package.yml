@@ -44,6 +44,7 @@ jobs:
         run: |
           npm ci
           npm run prepublishOnly
+          npm run audit:shipped-libraries
           mkdir package-artifact
           npm pack --pack-destination package-artifact
       - name: Fetch published package tarball
@@ -108,6 +109,8 @@ jobs:
           else
             node scripts/verify-consumer-package.js consumer/node_modules/n8n-nodes-imap
           fi
+      # Covers releases up to 3.1.0. Later releases ship their libraries inside dist, and
+      # the pack job audits them when it builds this workflow ref.
       - name: Audit package-owned runtime dependencies
         run: |
           mkdir runtime-audit

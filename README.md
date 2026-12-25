@@ -35,7 +35,7 @@ Review the notice and select **Install**.
 
 Unfortunately, this node isn't available on n8n Cloud yet.
 
-It uses external libraries (`imapflow`, `nodemailer`, `libmime`, `@zone-eu/mailsplit` and `he`). The current [n8n rules for verifying community nodes](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines/) don't allow external libraries.
+IMAP needs a direct network connection to your mail server. n8n Cloud accepts only [verified community nodes](https://docs.n8n.io/connect/create-nodes/build-your-node/reference/verification-guidelines/), and the n8n check for them doesn't allow the Node.js network modules (`net` and `tls`) that such a connection needs.
 
 You can use this node if you host n8n yourself, including in Docker. We'd be happy to support n8n Cloud if the rules change.
 

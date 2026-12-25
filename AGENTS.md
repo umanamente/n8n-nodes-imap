@@ -49,6 +49,7 @@ Use Angular convention:
 
 ### Important Notes
 - ❌ **Never** update version numbers or `CHANGELOG.md` manually
+- ❌ **Never** add a library to `dependencies` in `package.json`. Libraries ship inside `dist`: add them to `devDependencies` and `shippedLibraries` and follow [Packaging and updates](docs/maintainers/packaging.md)
 - ✅ **Always** include tests for new functionality
 - ✅ **Follow** existing code patterns and structure
 - ✅ **Check** `CONTRIBUTING.md` for complete guidelines

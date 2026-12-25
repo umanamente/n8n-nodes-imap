@@ -20,7 +20,25 @@ if (process.argv.includes('--expect-current-contract')) {
 	);
 }
 
-for (const dependency of ['@zone-eu/mailsplit', 'he', 'imapflow', 'libmime', 'nodemailer', 'n8n-workflow']) {
+const runtimeDependencies = Object.keys(pkg.dependencies || {});
+if (process.argv.includes('--expect-current-contract')) {
+	// The libraries ship inside dist. See docs/maintainers/packaging.md.
+	assert(
+		runtimeDependencies.length === 0,
+		`The package must not install libraries of its own: ${runtimeDependencies.join(', ')}`,
+	);
+
+	const { folder, libraries } = JSON.parse(
+		fs.readFileSync(path.join(packageDir, 'dist', 'shipped-libraries.json'), 'utf8'),
+	);
+	for (const library of libraries) {
+		const manifestPath = path.join(packageDir, 'dist', folder, library.path, 'package.json');
+		assert(fs.existsSync(manifestPath), `The package does not contain ${library.name}`);
+	}
+}
+
+// Releases up to 3.1.0 installed their libraries next to the package.
+for (const dependency of [...runtimeDependencies, 'n8n-workflow']) {
 	require.resolve(dependency, { paths: [packageDir] });
 }
 
