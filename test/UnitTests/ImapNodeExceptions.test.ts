@@ -5,7 +5,7 @@
  * using mocked dependencies.
  */
 
-import { ICredentialTestFunctions, ICredentialsDecrypted, IExecuteFunctions, NodeOperationError } from 'n8n-workflow';
+import { ICredentialTestFunctions, ICredentialsDecrypted, IExecuteFunctions, INode, NodeOperationError } from 'n8n-workflow';
 import { executeWithHandler, Imap } from '../../nodes/Imap/Imap.node';
 import { createNodeParametersCheckerMock } from '../TestUtils/N8nMocks';
 import { DEFAULT_STARTTLS_USAGE, ImapCredentialsData } from '../../credentials/ImapCredentials.credentials';
@@ -468,52 +468,41 @@ describe('Imap Node - exceptions handling', () => {
 
     describe('debug mode exception handling', () => {
 
-      it('should not throw error if debug mode is enabled and operation fails', async () => {
-        // Create a mock parameters checker for testing
-        const paramValues = {
-          authentication: 'imapThisNode',
-          resource: 'mailbox',
-          operation: 'loadMailboxList',
-          includeStatusFields: [],
-          debug: true,
-        };
-
-        // mock debug mode enabled
+      const executeFailingOperation = async (node: Partial<INode> = {}) => {
         jest.spyOn(ImapNodeDebugUtils, 'ImapNodeDebugUtilsEnabled').mockReturnValue(true);
-
-        const context = createNodeParametersCheckerMock(imap.description.properties, paramValues);
-        context.getCredentials = jest.fn().mockResolvedValue(defaultCredentials);
-        context.getInputData = jest.fn().mockReturnValue([1]);
-        context.getNode = jest.fn().mockReturnValue({ name: 'Imap Test Node' });
-
-        // mock operation failure
-        mockImapClient.list.mockImplementation(() => {
-          throw new Error('Operation failed in debug mode');
-        });
-
-        // Act 
-        const resultData = await imap.execute.call(context as IExecuteFunctions);
-        // Assert
-        expect(resultData.length).toBeGreaterThanOrEqual(2);
-        expect(resultData[0]).toHaveLength(0);
-        expect(resultData[1][0]).toHaveProperty('json.error');
-
-      });
-
-      it('should throw the error to an AI agent, which does not get the debug output', async () => {
-        jest.spyOn(ImapNodeDebugUtils, 'ImapNodeDebugUtilsEnabled').mockReturnValue(true);
-
         const context = createNodeParametersCheckerMock(
           imap.description.properties,
           { authentication: 'imapThisNode', resource: 'mailbox', operation: 'loadMailboxList', includeStatusFields: [] },
           false,
-          { type: 'n8n-nodes-imap.imapTool' },
+          node,
         );
         context.getCredentials = jest.fn().mockResolvedValue(defaultCredentials);
         context.getInputData = jest.fn().mockReturnValue([{ json: {} }]);
+        return await imap.execute.call(context as IExecuteFunctions).then(
+          () => { throw new Error('The node did not fail'); },
+          (error) => error,
+        );
+      };
+
+      it.each(['n8n-nodes-imap.imap', 'n8n-nodes-imap.imapTool'])('should throw the error of an operation with the log attached (%s)', async (type) => {
         mockImapClient.list.mockRejectedValue(new Error('Operation failed in debug mode'));
 
-        await expect(imap.execute.call(context as IExecuteFunctions)).rejects.toThrow('Operation failed in debug mode');
+        const error = await executeFailingOperation({ type });
+
+        expect(error).toBeInstanceOf(NodeOperationError);
+        expect(error.message).toBe('Operation failed in debug mode');
+        const log = error.context.data.split('\n');
+        expect(log[0]).toMatch(/^\[.+Z\] \[node\] \[INFO\] Executing operation "loadMailboxList" for resource "mailbox"$/);
+        expect(log[log.length - 1]).toMatch(/\[node\] \[ERROR\] Node execution failed: Operation failed in debug mode$/);
+      });
+
+      it('should throw a connection error with the log attached', async () => {
+        mockImapClient.connect.mockRejectedValue(new Error('Unexpected close'));
+
+        const error = await executeFailingOperation();
+
+        expect(error.message).toBe('Unexpected close');
+        expect(error.context.data).toContain('[node] [ERROR] Connection failed: Unexpected close');
       });
 
     }); // end debug mode exception handling

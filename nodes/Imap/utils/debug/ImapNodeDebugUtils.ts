@@ -1,4 +1,4 @@
-import { IExecuteFunctions, INodeExecutionData, INodeOutputConfiguration, INodeProperties } from "n8n-workflow";
+import { IDataObject, IExecuteFunctions, INodeExecutionData, INodeOutputConfiguration, INodeProperties } from "n8n-workflow";
 import { DebugLoggerWatcher } from "./DebugLoggerWatcher";
 
 export interface ImapNodeDebugParameters {
@@ -6,8 +6,10 @@ export interface ImapNodeDebugParameters {
   debugEnableDebugImapLogs: boolean;
 }
 
-export class ImapNodeDebugUtils {
+/** The end of the log is what explains a failure. The complete log is in the log of n8n. */
+export const MAX_LOG_LINES_IN_ERROR = 200;
 
+export class ImapNodeDebugUtils {
 
   static ImapNodeDebugUtilsEnabled(): boolean {
     return process.env.N8N_NODES_DEBUG_ENABLED === 'true';
@@ -98,7 +100,6 @@ export class ImapNodeDebugUtils {
     parameters?: ImapNodeDebugParameters, 
     outputBranches?: INodeExecutionData[][], 
     loggerWatcher?: DebugLoggerWatcher,
-    caughtError?: Error | null,
   ): void {
     if (!ImapNodeDebugUtils.ImapNodeDebugUtilsEnabled()) {
       return;
@@ -123,14 +124,30 @@ export class ImapNodeDebugUtils {
     if (parameters.debugOutputFormats.includes('logAsJson')) {
       debugJson['logAsJson'] = loggerWatcher?.getLogEntriesAsArray() || 'Error: loggerWatcher is undefined';
     }
+  }
 
-    if (caughtError) {
-      debugJson['error'] = {
-        name: caughtError.name,
-        message: caughtError.message,
-        stack: caughtError.stack,
-      };
-    }    
+  /**
+   * Adds the collected log to an error that ends the node.
+   *
+   * A node that fails has no output, so the log cannot take the Debug Output branch. n8n shows
+   * `context.data` in the details of the error and saves it with the execution. An AI agent gets
+   * the message of the error only.
+   */
+  static AttachLogToError(
+    error: Error & { context?: IDataObject },
+    parameters?: ImapNodeDebugParameters,
+    loggerWatcher?: DebugLoggerWatcher,
+  ): void {
+    if (!ImapNodeDebugUtils.ImapNodeDebugUtilsEnabled() || !loggerWatcher || !parameters?.debugOutputFormats.length) {
+      return;
+    }
+
+    const lines = loggerWatcher.getLogEntriesAsText().split('\n');
+    const leftOut = lines.length - MAX_LOG_LINES_IN_ERROR;
+    if (leftOut > 0) {
+      lines.splice(0, leftOut, `[${leftOut} earlier lines left out]`);
+    }
+    error.context = { ...error.context, data: lines.join('\n') };
   }
 
 }

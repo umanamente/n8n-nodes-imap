@@ -61,13 +61,13 @@ N8N_LOG_LEVEL=debug
 
 The first setting adds a **Debug Output** branch to the IMAP node. The second turns on detailed IMAP logs. The **Enable Debug IMAP Logs** switch alone won't turn on these logs.
 
-Use a test workflow. In debug mode, a failed operation can report an error on **Debug Output** while the workflow still shows a successful run. **IMAP Tool** nodes always report the error to the AI agent.
+The log can contain email addresses and subjects. When an operation fails, the log becomes part of the error, so it's saved with the execution and passed to your error workflow.
 
 ## Getting Debug Information
 
 1. Open the IMAP node. Under **Output Formats**, choose **Log as Text**, **Log as JSON** or both. Both are on by default.
 2. Run the simplest workflow that still shows the problem.
-3. Open **Debug Output** and look for `logAsText`, `logAsJson` and any `error` details. If **Settings → On Error** lets the workflow continue, check the individual items and any error output too. Older n8n versions call this **Continue On Fail**.
+3. If the node succeeds, open **Debug Output** and look for `logAsText` and `logAsJson`. If the node fails, open the error and expand **From IMAP** under **Error details**. **Error data** shows the last 200 lines of the log. If **Settings → On Error** lets the workflow continue, check the individual items and any error output too. Older n8n versions call this **Continue On Fail**.
 4. When you have the logs you need, restore your usual environment settings and restart n8n.
 
 ## Reporting Issues
