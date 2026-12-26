@@ -31,6 +31,6 @@ If you already have the message as UTF-8 text in `emlContent`, choose **RFC822 T
 
 ## Check the result
 
-Run [Get Many](../operations/email/get-many/README.md) in the drafts folder. Turn on **Flags → Is Draft** and select **Include Message Parts → Flags**. Check that the result includes `\Draft`. Before you send the message, open the draft in your email app and check the recipients and attachments.
+Run [Get Many](../operations/email/get-many/README.md) in the drafts folder. Turn on **Flags → Is Draft**. Check that `flags` in the result includes `\Draft`. Before you send the message, open the draft in your email app and check the recipients and attachments.
 
 [Best practices](../best-practices.md) · [Troubleshooting](../troubleshooting.md)

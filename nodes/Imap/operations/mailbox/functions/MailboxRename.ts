@@ -8,7 +8,9 @@ export const renameMailboxOperation: IResourceOperationDef = {
     name: 'Rename',
     value: 'renameMailbox',
     description: 'Rename a mailbox',
+    action: 'Rename a mailbox',
   },
+  effect: 'write',
   parameters: [
     {
       ...parameterSelectMailbox,

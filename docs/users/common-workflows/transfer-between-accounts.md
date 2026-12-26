@@ -43,7 +43,7 @@ Connect [Append Email](../operations/email/append-email/README.md). Use the **de
 
 Check that `internalDateSource` is `original` and `dateFallbackUsed` is `false`. Then find the copy in the destination account.
 
-- **If the server returned a UID**, use **Get Many**. Set **Mailbox** to `Archive` and **Search Filters → UID** to `{{ $json.uid }}`. Under **Include Message Parts**, select **Internal Date**, **Flags** and **Attachments Info**.
+- **If the server returned a UID**, use **Get Many**. Set **Mailbox** to `Archive` and **Search Filters → UID** to `{{ $json.uid }}`. Set **Output** to **Raw**. Under **Include Message Parts**, select **Internal Date**, **Flags** and **Attachments Info**.
 - **If you didn't get a UID**, the server may still have saved the message. Search the destination by subject and sender. Compare the message IDs and contents to find the right copy.
 
 Compare `internalDate` with the original time down to the second. A message that arrived at `2024-03-01T08:10:00Z` should keep that time even if the header says `07:45:00Z`. Check the subject, attachment list and flags too. To compare the actual files, run **Download Attachment** on both copies. The server may add `\Recent` even though the workflow doesn't copy it.

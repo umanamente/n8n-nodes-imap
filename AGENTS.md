@@ -36,8 +36,9 @@ npm run test:watch  # Run tests in watch mode
 ### Adding New Operations
 1. Create the function in `nodes/Imap/operations/{resource}/functions/`.
 2. Register it in `nodes/Imap/operations/{resource}/OperationsList.ts`.
-3. Add comprehensive tests.
-4. Follow the [documentation rules](#keep-documentation-in-sync) to add the operation guide and update related pages.
+3. Give it an `action`, a `description` and an `effect`, and follow the [compatibility and AI agent safety rules](docs/maintainers/compatibility.md). They also apply when you add a parameter or change a default.
+4. Add comprehensive tests.
+5. Follow the [documentation rules](#keep-documentation-in-sync) to add the operation guide and update related pages.
 
 ### Commit Convention
 Use Angular convention:
@@ -48,6 +49,7 @@ Use Angular convention:
 
 ### Important Notes
 - ❌ **Never** update version numbers or `CHANGELOG.md` manually
+- ❌ **Never** add a library to `dependencies` in `package.json`. Libraries ship inside `dist`: add them to `devDependencies` and `shippedLibraries` and follow [Packaging and updates](docs/maintainers/packaging.md)
 - ✅ **Always** include tests for new functionality
 - ✅ **Follow** existing code patterns and structure
 - ✅ **Check** `CONTRIBUTING.md` for complete guidelines

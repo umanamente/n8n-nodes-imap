@@ -18,7 +18,7 @@
     "declaration": true,
     "sourceMap": true,
     "skipLibCheck": true,
-    "outDir": "./dist/"
+    "outDir": "./.build/compiled/"
   },
   "include": ["credentials/**/*", "nodes/**/*", "nodes/**/*.json", "test/**/*"],
   "exclude": ["test/**/*", "dist/**/*", "node_modules/**/*"]

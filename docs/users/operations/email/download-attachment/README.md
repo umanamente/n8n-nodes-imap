@@ -16,9 +16,9 @@ Download one or more files from a single message. You get one item with the file
 
 ## Example
 
-1. Run [Get Many](../get-many/README.md) with **Include Message Parts → Attachments Info**.
-2. Keep only items with at least one entry in `attachmentsInfo`. Set **Email UID** to `{{ $json.uid }}`.
-3. Leave **All Attachments** off. To download the first attachment on the list, enter `{{ $json.attachmentsInfo[0].partId }}` in **Attachment Part IDs**.
+1. Run [Get Many](../get-many/README.md).
+2. Keep only items with at least one entry in `attachments`. Set **Email UID** to `{{ $json.uid }}`.
+3. Leave **All Attachments** off. To download the first attachment on the list, enter `{{ $json.attachments[0].partId }}` in **Attachment Part IDs**.
 
 In this example, the text file is part `2` of the message. Open the **Binary** tab to find it in `attachment_0`. Here's the JSON for the same item.
 

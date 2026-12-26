@@ -251,6 +251,57 @@ export function emailTransferTests(getCredentials: (user: string) => ImapCredent
 		expect(item.json.envelope).toHaveProperty('date', '2024-03-01T07:45:00.000Z');
 	});
 
+	it.each([
+		['all headers', { includeAllHeaders: true }],
+		['selected headers', { includeAllHeaders: false, headersToInclude: 'subject,from,date,list-id' }],
+	])('returns decoded %s in Get Many', async (_name, params) => {
+		await seed(
+			Buffer.from(
+				[
+					'Received: from a.example.test by b.example.test; Fri, 1 Mar 2024 08:10:00 +0000',
+					'From: =?UTF-8?B?0JjQstCw0L0=?= <sender@example.test>',
+					'To: "Doe, Jane" <jane@example.test>, bob@example.test',
+					'Date: Thu, 29 Feb 2024 23:45:00 -0800',
+					'Subject: =?koi8-r?B?8NLJ18XU?=',
+					' folded',
+					'References: <a@example.test> <b@example.test>',
+					'List-ID: Team <team.example.test>',
+					'Content-Type: text/plain; charset=utf-8',
+					'',
+					'Subject: not a header',
+					'',
+				].join('\r\n'),
+			),
+		);
+		const [item] = await execute(source, {
+			operation: 'getEmailsList',
+			mailboxPath: { value: 'INBOX' },
+			limit: 1,
+			emailDateRange: {},
+			emailFlags: {},
+			emailSearchFilters: {},
+			includeParts: ['headers'],
+			...params,
+		});
+		const headers = item.json.headers as any;
+
+		expect(headers.subject).toBe('Привет folded');
+		expect(headers.from.value).toEqual([{ address: 'sender@example.test', name: 'Иван' }]);
+		expect(headers.date).toEqual(new Date('2024-03-01T07:45:00Z'));
+		expect(headers.list).toEqual({ id: { name: 'Team', id: 'team.example.test' } });
+		if (params.includeAllHeaders) {
+			expect(headers.to.text).toBe('"Doe, Jane" <jane@example.test>, bob@example.test');
+			expect(headers.references).toEqual(['<a@example.test>', '<b@example.test>']);
+			expect(headers.received).toContain('from a.example.test');
+			expect(headers['content-type']).toEqual({
+				value: 'text/plain',
+				params: { charset: 'utf-8' },
+			});
+		} else {
+			expect(Object.keys(headers).sort()).toEqual(['date', 'from', 'list', 'subject']);
+		}
+	});
+
 	it('downloads RFC822 text and rejects a missing UID or mailbox', async () => {
 		const uid = await seed(Buffer.from(text));
 		const parameters = {

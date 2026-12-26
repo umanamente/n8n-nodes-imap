@@ -6,24 +6,25 @@ import { IResourceOperationDef } from "../../../utils/CommonDefinitions";
 import { getMailboxPathFromNodeParameter, parameterSelectMailbox } from "../../../utils/SearchFieldParameters";
 import { ImapFlowErrorCatcher, NodeImapError } from "../../../utils/ImapUtils";
 import { getEmailPartsInfoRecursive } from "../../../utils/EmailParts";
+import { getSingleEmailUid, singleEmailUidParameter } from "../../../utils/EmailUidSelection";
 
 export const downloadAttachmentOperation: IResourceOperationDef = {
   operation: {
     name: 'Download Attachment',
     value: 'downloadAttachment',
+    action: 'Download attachments of an email',
+    description: 'Download one or more attachments of an email',
   },
+  effect: 'read',
+  returnsEmailContent: true,
   parameters: [
     {
       ...parameterSelectMailbox,
       description: 'Select the mailbox',
     },
-    {
-      displayName: 'Email UID',
-      name: 'emailUid',
-      type: 'string',
-      default: '',
+    singleEmailUidParameter({
       description: 'UID of the email to download',
-    },
+    }),
     {
       displayName: 'All Attachments',
       name: 'allAttachments',
@@ -75,7 +76,7 @@ export const downloadAttachmentOperation: IResourceOperationDef = {
 
     await client.mailboxOpen(mailboxPath, { readOnly: true });
 
-    const emailUid = context.getNodeParameter('emailUid', itemIndex) as string;
+    const emailUid = getSingleEmailUid(context, itemIndex);
     const allAttachments = context.getNodeParameter('allAttachments', itemIndex) as boolean;
 
     let partsToDownload: string[] = [];

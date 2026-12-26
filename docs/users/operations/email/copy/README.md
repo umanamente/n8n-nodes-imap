@@ -10,6 +10,8 @@ Copy one or more messages to an existing folder in the same account. The origina
 | --- | --- | --- |
 | Source Mailbox | `INBOX` | Choose the folder where you found the message IDs (UIDs). |
 | Email UID | Empty | Enter one UID, a list of UIDs separated by commas, or an expression that uses the result of [Get Many](../get-many/README.md). |
+| Allowed UID Input | List of UIDs | Choose **List and Ranges** to also accept ranges such as `10:20`. See [Choosing messages by UID](../README.md#email-uid). |
+| Max Emails per Call | `10` | The node stops before it changes anything if **Email UID** selects more messages than this. |
 | Destination Mailbox | `INBOX` | Choose where to put the copies. Check that you haven't selected the source folder by mistake. |
 
 ## Example
@@ -25,11 +27,15 @@ Each request returns one item. If your server returns UIDs, the result can look 
 {
   "path": "INBOX",
   "destination": "Sandbox",
-  "uidMap": { "1": 1 }
+  "uidMap": { "1": 1 },
+  "uids": [1],
+  "notFound": []
 }
 ```
 
 In `uidMap`, each key is the original message's UID. Its value is the copy's UID. In this example, both folders use the same number for different copies. The server may also return the destination folder's `uidValidity` as a string.
+
+`uids` lists the messages the node copied, by their UID in the source folder. `notFound` lists UIDs from your list that weren't there. If none of the UIDs exist, the node reports an error and copies nothing. A node of [version 1](../README.md#nodes-of-version-1) doesn't return these two fields.
 
 Check that you can find the message in both folders.
 

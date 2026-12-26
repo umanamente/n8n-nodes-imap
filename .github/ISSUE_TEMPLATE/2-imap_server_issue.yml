@@ -75,7 +75,7 @@ body:
         4. Check n8n logs in your console or log files
         5. Copy relevant log entries here
         
-        **Note:** When N8N_NODES_DEBUG_ENABLED=true is set, the IMAP node will create a "debug" output with detailed logs and additional debug capabilities.
+        **Note:** When N8N_NODES_DEBUG_ENABLED=true is set, the IMAP node will create a "debug" output with detailed logs. If the node fails, open the error and look for the log under "Error details" > "From IMAP".
         
         **Important:** Remove any sensitive information like passwords, tokens, or personal data!
       placeholder: "Paste relevant log entries here (remove sensitive information)"

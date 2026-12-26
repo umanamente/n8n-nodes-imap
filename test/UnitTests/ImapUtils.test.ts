@@ -1,7 +1,7 @@
 import { ImapLoggerToN8nConverter } from "../../nodes/Imap/utils/ImapUtils";
-import { ImapNodeDebugUtils, ImapNodeDebugParameters } from "../../nodes/Imap/utils/debug/ImapNodeDebugUtils";
+import { ImapNodeDebugUtils, ImapNodeDebugParameters, MAX_LOG_LINES_IN_ERROR } from "../../nodes/Imap/utils/debug/ImapNodeDebugUtils";
 import { DebugLoggerWatcher } from "../../nodes/Imap/utils/debug/DebugLoggerWatcher";
-import { INodeExecutionData } from "n8n-workflow";
+import { IDataObject, INodeExecutionData } from "n8n-workflow";
 
 describe('ImapUtils', () => {
 
@@ -203,6 +203,66 @@ describe('ImapUtils', () => {
     });
 
   }); // end AddNodeDebugOutputData
+
+  describe('AttachLogToError', () => {
+    const parameters: ImapNodeDebugParameters = { debugOutputFormats: ['logAsText'], debugEnableDebugImapLogs: true };
+    const originalValue = process.env.N8N_NODES_DEBUG_ENABLED;
+
+    beforeEach(() => {
+      process.env.N8N_NODES_DEBUG_ENABLED = 'true';
+    });
+
+    afterEach(() => {
+      if (originalValue === undefined) {
+        delete process.env.N8N_NODES_DEBUG_ENABLED;
+      } else {
+        process.env.N8N_NODES_DEBUG_ENABLED = originalValue;
+      }
+    });
+
+    const watcherWithLines = (count: number) => {
+      const watcher = new DebugLoggerWatcher({ info: jest.fn(), debug: jest.fn(), error: jest.fn(), warn: jest.fn() });
+      const logger = watcher.getWatchedLogger('node');
+      for (let line = 1; line <= count; line++) {
+        logger.info(`line ${line}`);
+      }
+      return watcher;
+    };
+
+    it('should add the log and keep the rest of the context', () => {
+      const error: Error & { context?: IDataObject } = new Error('failed');
+      error.context = { itemIndex: 3 };
+
+      ImapNodeDebugUtils.AttachLogToError(error, parameters, watcherWithLines(2));
+
+      expect(error.context.itemIndex).toBe(3);
+      expect(error.context.data).toMatch(/^\[.+\] \[node\] \[INFO\] line 1\n\[.+\] \[node\] \[INFO\] line 2$/);
+    });
+
+    it('should keep the end of a long log', () => {
+      const error: Error & { context?: IDataObject } = new Error('failed');
+
+      ImapNodeDebugUtils.AttachLogToError(error, parameters, watcherWithLines(MAX_LOG_LINES_IN_ERROR + 5));
+
+      const lines = (error.context?.data as string).split('\n');
+      expect(lines).toHaveLength(MAX_LOG_LINES_IN_ERROR + 1);
+      expect(lines[0]).toBe('[5 earlier lines left out]');
+      expect(lines[1]).toMatch(/line 6$/);
+      expect(lines[MAX_LOG_LINES_IN_ERROR]).toMatch(new RegExp(`line ${MAX_LOG_LINES_IN_ERROR + 5}$`));
+    });
+
+    it('should leave the error alone when debug mode is off, no format is selected or there is no log', () => {
+      const error: Error & { context?: IDataObject } = new Error('failed');
+
+      ImapNodeDebugUtils.AttachLogToError(error, { ...parameters, debugOutputFormats: [] }, watcherWithLines(1));
+      ImapNodeDebugUtils.AttachLogToError(error, undefined, watcherWithLines(1));
+      ImapNodeDebugUtils.AttachLogToError(error, parameters, undefined);
+      process.env.N8N_NODES_DEBUG_ENABLED = 'false';
+      ImapNodeDebugUtils.AttachLogToError(error, parameters, watcherWithLines(1));
+
+      expect(error.context).toBeUndefined();
+    });
+  }); // end AttachLogToError
 
 }); // end ImapUtils
 

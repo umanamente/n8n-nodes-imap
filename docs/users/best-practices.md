@@ -10,7 +10,7 @@
 
 ## Control how much data enters the workflow
 
-- Start with the message summary (the envelope). Choose **Attachments Info** to see file names and part IDs. Download only the parts you need.
+- Start with the compact summary that **Get Many** returns. Its `attachments` list shows file names and part IDs. Download only the parts you need.
 - Filter by date, flags and sender. The server runs the search first. **Limit** then controls how many matches you get. It doesn't move the search to the next page. If you repeat the same search, you may get the same UIDs.
 - For large downloads, put [Loop Over Items](https://docs.n8n.io/integrations/builtin/core-nodes/n8n-nodes-base.splitinbatches/) between the search and the download. Choose a small **Batch Size**. Connect your last processing step back to the loop and use the **done** output for the final summary.
 - **Append Email** needs enough memory for one complete binary EML file. Smaller batches reduce the number of files you work on at once. Each file still needs to fit in memory.

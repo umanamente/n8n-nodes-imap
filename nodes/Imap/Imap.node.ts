@@ -11,6 +11,8 @@ import { DebugLoggerWatcher } from './utils/debug/DebugLoggerWatcher';
 import { getBetaNoticeProperties } from './utils/BetaReleaseNotice';
 import { ImapFlow } from 'imapflow';
 import { serializeImapValue } from './utils/ImapSerialization';
+import { LATEST_NODE_VERSION, NODE_VERSIONS } from './utils/NodeVersions';
+import { agentOutputParameters, isAgentOutputEnabled, wrapItemsForAgent } from './utils/AgentOutput';
 
 
 export class Imap implements INodeType {
@@ -19,9 +21,13 @@ export class Imap implements INodeType {
     name: 'imap',
     icon: 'file:node-imap-icon.svg',
     group: ['transform'],
-    version: 1,
+    // How to add a version without breaking saved workflows: see utils/NodeVersions.ts
+    version: NODE_VERSIONS,
+    defaultVersion: LATEST_NODE_VERSION,
     subtitle: '={{ $parameter["operation"] + ": " + $parameter["resource"] }}',
-    description: 'Retrieve emails via IMAP',
+    description: 'Read, search and organize emails and mailboxes over IMAP',
+    // Lets n8n offer the node to AI agents as "IMAP Tool". See docs/users/ai-agents.md
+    usableAsTool: true,
     defaults: {
       name: 'IMAP',
     },
@@ -114,6 +120,9 @@ export class Imap implements INodeType {
       // combine all parameters from all operations
       ...allResourceDefinitions.map((resourceDef) => getAllResourceNodeParameters(resourceDef)).flat(),
 
+      // shown when an AI agent uses the node as a tool
+      ...agentOutputParameters,
+
     ],
   };
 
@@ -202,7 +211,6 @@ export async function executeWithHandler(
   var resultItems: INodeExecutionData[] = [];
   resultBranches.push(resultItems);
 
-  let caughtError: Error | null = null;
   const errorCatcher = ImapFlowErrorCatcher.getInstance(client);
 
   // catch all errors
@@ -293,6 +301,10 @@ export async function executeWithHandler(
       await client.logout();
       nodeLogger.info('IMAP connection closed');
 
+      if (isAgentOutputEnabled(context)) {
+        resultItems.splice(0, resultItems.length, ...wrapItemsForAgent(resultItems, handler));
+      }
+
     } catch (error) {
       // close connection and rethrow error
       if (!logoutAttempted) {
@@ -312,18 +324,13 @@ export async function executeWithHandler(
     }
 
   } catch (error) {
-    // if debugging enabled, add debug output data instead of throwing error
     nodeLogger.error(`Node execution failed: ${error.message}`);
-    if (!ImapNodeDebugUtils.ImapNodeDebugUtilsEnabled()) {
-      throw error;
-    } else {
-      // don't throw error, return debug output with error details
-      caughtError = error;
-    }
+    ImapNodeDebugUtils.AttachLogToError(error, debugParameters, loggerWatcher);
+    throw error;
   }
 
   // add debug output data if enabled
-  ImapNodeDebugUtils.AddNodeDebugOutputData(debugParameters, resultBranches, loggerWatcher, caughtError);
+  ImapNodeDebugUtils.AddNodeDebugOutputData(debugParameters, resultBranches, loggerWatcher);
 
   return resultBranches;
 }

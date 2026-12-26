@@ -8,7 +8,9 @@ export const getMailboxQuotaOperation: IResourceOperationDef = {
     name: 'Get Quota',
     value: 'getMailboxQuota',
     description: 'Get quota (space usage) of an account',
+    action: 'Get the quota of a mailbox',
   },
+  effect: 'read',
   parameters: [
     {
       ...parameterSelectMailbox,

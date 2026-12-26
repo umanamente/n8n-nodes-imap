@@ -298,6 +298,10 @@ describe('markAsRead operation', () => {
 
 Update the main README.md to include your new operation in the operations list.
 
+### Step 6: Keep Saved Workflows and AI Agents Working
+
+Every operation declares an `action`, a `description` and an `effect` (`read`, `write` or `destructive`). Saved workflows and AI agents also depend on parameter names, defaults and output fields. Read [Compatibility and AI agent safety](docs/maintainers/compatibility.md) before you add an operation or a parameter or change a default.
+
 ## 📝 Pull Request Guidelines
 
 ### What to Include
@@ -312,6 +316,7 @@ Update the main README.md to include your new operation in the operations list.
 - Version bumps in `package.json`
 - Updates to `CHANGELOG.md`
 - Manual version tags
+- Entries in `dependencies` of `package.json`. Libraries ship inside the package, so add a library to `devDependencies` and `shippedLibraries`. See [Packaging and updates](docs/maintainers/packaging.md).
 
 > **Note:** Do not update versions or `CHANGELOG.md` manually. Stable releases from `master` are handled by [semantic-release](https://semantic-release.gitbook.io/semantic-release/) based on conventional commits, while `beta` publishes a new beta package on every successful `beta` commit regardless of commit type.
 

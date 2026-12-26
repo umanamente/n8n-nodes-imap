@@ -26,8 +26,8 @@ For example, UID `1` in `INBOX` and UID `1` in `Archive` can refer to completely
 
 | Timestamp | Where it comes from | Where to read it |
 | --- | --- | --- |
-| Internal date | The time the IMAP server stores for this copy, often the time it arrived | **Get Many → Include Message Parts → Internal Date** or **Download as EML → Include Internal Date** |
-| Date header | The date and time the sender put in the message | `envelope.date` if available, or the original message header |
+| Internal date | The time the IMAP server stores for this copy, often the time it arrived | **Get Many** with **Output → Raw** and **Include Message Parts → Internal Date**, or **Download as EML → Include Internal Date** |
+| Date header | The date and time the sender put in the message | `date` in **Get** and **Get Many**, or `envelope.date` with **Output → Raw**, if the server provides it |
 
 Suppose the Date header says `Thu, 29 Feb 2024 23:45:00 -0800`. In UTC, that's `2024-03-01T07:45:00Z`. The message may have arrived later, at `08:10:00Z`. To keep that later time when you copy mail to another account, choose **Original Internal Date** in [Append Email](operations/email/append-email/README.md).
 
@@ -44,7 +44,7 @@ Suppose the Date header says `Thu, 29 Feb 2024 23:45:00 -0800`. In UTC, that's `
 
 A keyword is a custom flag, such as `Reviewed`. Whether you can save keywords depends on the account and folder. Choose where to work with flags based on what you want to do.
 
-- **Get Many → Flags** lets you search by flag. To see the flags on each result, select **Include Message Parts → Flags**.
+- **Get Many → Flags** lets you search by flag. Each result lists the message's flags in `flags`. With **Output → Raw**, select **Include Message Parts → Flags** to see them.
 - [Set Flags](operations/email/set-flags/README.md) changes flags on a message that's already in the folder.
 - [Append Email](operations/email/append-email/README.md#flags-and-keywords) sets flags when you save a new copy.
 

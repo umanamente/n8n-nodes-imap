@@ -1,5 +1,5 @@
 import { Readable } from 'stream';
-import { Logger as N8nLogger, IExecuteFunctions, INodeProperties } from 'n8n-workflow';
+import { Logger as N8nLogger, IExecuteFunctions, INode, INodeProperties } from 'n8n-workflow';
 import { ImapNodeDebugParameters, ImapNodeDebugUtils } from '../../nodes/Imap/utils/debug/ImapNodeDebugUtils';
 
 /**
@@ -56,6 +56,11 @@ export const createNodeParametersCheckerMock = (
   properties: INodeProperties[],
   mockValues: Record<string, any> = {},
   continueOnFail: boolean = false,
+  /**
+   * Fields of the node that `getNode()` returns, e.g. `typeVersion`, `type` or the unresolved
+   * `parameters`. Without `typeVersion` the node behaves like version 1.
+   */
+  node: Partial<INode> = {},
 ): Partial<jest.Mocked<IExecuteFunctions>> => {
   // always include debug parameters if debug utils are enabled
   const debugParameterNames = ImapNodeDebugUtils.GetDebugNodeProperties().map(prop => prop.name);
@@ -70,7 +75,7 @@ export const createNodeParametersCheckerMock = (
 
   const allValues: Record<string, any> = { ...mockValues, ...mockDebugValues };
   
-  const getNodeParameterMock = jest.fn((parameterName: string, itemIndex: number) => {
+  const getNodeParameterMock = jest.fn((parameterName: string, itemIndex: number, fallbackValue?: any) => {
     if (!allParameterNames.has(parameterName)) {
       throw new Error(
         `Parameter '${parameterName}' not found in node properties. ` +
@@ -85,12 +90,17 @@ export const createNodeParametersCheckerMock = (
       }
       return value;
     }
+    // like n8n, return the fallback of the caller for a parameter that has no value
+    if (fallbackValue !== undefined) {
+      return fallbackValue;
+    }
     // throw error if no mock value is provided
     throw new Error(`No mock value provided for parameter '${parameterName}'`);
   }) as any;
   
   const getNodeMock = jest.fn().mockReturnValue({
     name: 'Imap Test Node',
+    ...node,
   });
 
   return {

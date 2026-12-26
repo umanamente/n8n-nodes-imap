@@ -1,8 +1,8 @@
 import parser from 'imapflow/lib/handler/imap-parser';
 import { formatMessageResponse, getStringList } from 'imapflow/lib/tools';
-import { simpleParser } from 'mailparser';
 import { IExecuteFunctions } from 'n8n-workflow';
 import { createDraftOperation } from '../../nodes/Imap/operations/email/functions/EmailCreateDraft';
+import { parseEmailHeaders } from '../../nodes/Imap/utils/EmailHeaders';
 import { createNodeParametersCheckerMock } from '../TestUtils/N8nMocks';
 
 describe('runtime dependency compatibility', () => {
@@ -45,13 +45,13 @@ describe('runtime dependency compatibility', () => {
 		expect(appendedMessage).toContain('\r\n');
 		expect(appendedMessage.split('\r\n').join('')).not.toMatch(/[\r\n]/);
 
-		const parsed = await simpleParser(Buffer.from(appendedMessage, 'utf8'));
-		expect(parsed.subject).toBe('Maintenance test');
-		expect(parsed.from?.text).toBe('sender@example.com');
-		expect(Array.isArray(parsed.to) ? parsed.to[0]?.text : parsed.to?.text).toBe(
-			'recipient@example.com',
-		);
-		expect(parsed.text).toBe('First line\nSecond line\n');
+		const headers = parseEmailHeaders(appendedMessage);
+		expect(headers.subject).toBe('Maintenance test');
+		expect(headers.from).toMatchObject({ text: 'sender@example.com' });
+		expect(headers.to).toMatchObject({ text: 'recipient@example.com' });
+		expect(headers['content-type']).toMatchObject({ value: 'text/plain' });
+		const body = appendedMessage.slice(appendedMessage.indexOf('\r\n\r\n') + 4);
+		expect(body).toBe('First line\r\nSecond line\r\n');
 		expect(result?.[0].json).toEqual({ path: 'Drafts', uid: 42, uidValidity: '1' });
 	});
 });
