@@ -61,7 +61,6 @@
     "@semantic-release/npm": "^13.2.0",
     "@semantic-release/release-notes-generator": "^14.1.1",
     "@types/jest": "^30.0.0",
-    "@types/mailparser": "^3.4.6",
     "@types/node": "^22.20.2",
     "@typescript-eslint/parser": "^8.70.0",
     "conventional-changelog-conventionalcommits": "^9.3.1",
@@ -80,8 +79,9 @@
     "n8n-workflow": ">=1.95.0 <3"
   },
   "dependencies": {
+    "@zone-eu/mailsplit": "^5.4.33",
     "imapflow": "^2.2.1",
-    "mailparser": "^3.12.4",
+    "libmime": "^5.6.5",
     "nodemailer": "^10.2.1"
   }
 }

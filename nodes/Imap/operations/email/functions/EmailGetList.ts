@@ -4,9 +4,9 @@ import { IExecuteFunctions, INodeExecutionData, Logger as N8nLogger } from "n8n-
 import { IResourceOperationDef } from "../../../utils/CommonDefinitions";
 import { getMailboxPathFromNodeParameter, parameterSelectMailbox } from "../../../utils/SearchFieldParameters";
 import { emailSearchParameters, getEmailSearchParametersFromNode } from "../../../utils/EmailSearchParameters";
-import { simpleParser } from 'mailparser';
 import { EmailPartInfo, getEmailPartsInfoRecursive } from "../../../utils/EmailParts";
 import { cloneImapResultForJson } from "../../../utils/ImapSerialization";
+import { parseEmailHeaders } from "../../../utils/EmailHeaders";
 import { ImapFlowErrorCatcher, NodeImapError } from "../../../utils/ImapUtils";
 import { serializeInternalDate } from '../../../utils/EmailInternalDate';
 
@@ -246,13 +246,7 @@ export const getEmailsListOperation: IResourceOperationDef = {
       if (includeParts.includes(EmailParts.Headers)) {
         if (email.headers) {
           try {
-            const headersString = email.headers.toString();
-            const parsed = await simpleParser(headersString);
-            item_json.headers = {};
-            parsed.headers.forEach((value, key, map) => {
-              //logger.info(`    HEADER [${key}] = ${value}`);
-              item_json.headers[key] = value;
-            });
+            item_json.headers = parseEmailHeaders(email.headers);
           } catch (error) {
             logger.error(`    Error parsing headers: ${error}`);
           }
