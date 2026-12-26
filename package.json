@@ -25,8 +25,8 @@
     "provenance": true
   },
   "scripts": {
-    "build": "node scripts/clean-dist.js && tsc && node scripts/copy-icons.js",
-    "dev": "tsc --watch",
+    "build": "node scripts/clean-dist.js && tsc && node scripts/assemble-package.js && node scripts/copy-icons.js",
+    "dev": "node scripts/clean-dist.js && tsc && node scripts/copy-icons.js && node scripts/assemble-package.js --watch",
     "run-dev": "npm run build && cross-env N8N_NODES_DEBUG_ENABLED=true N8N_LOG_LEVEL=debug n8n start",
     "run-dev-tunnel": "npm run build && cross-env N8N_NODES_DEBUG_ENABLED=true N8N_LOG_LEVEL=debug n8n start --tunnel",
     "prepare:beta-release": "node scripts/prepare-beta-release.js",
@@ -37,7 +37,11 @@
     "test": "jest --runInBand",
     "test:watch": "jest --watchAll",
     "test:coverage": "jest --coverage --runInBand",
+    "test:package": "jest --config jest.package.config.js --runInBand",
     "verify:package": "npm run build && node scripts/verify-package.js",
+    "verify:in-place-update": "node scripts/verify-in-place-update.js",
+    "verify:shipped-libraries": "node scripts/verify-shipped-libraries.js",
+    "audit:shipped-libraries": "node scripts/audit-shipped-libraries.js",
     "prepublishOnly": "npm run verify:package && eslint --config eslint.prepublish.config.js nodes credentials package.json",
     "semantic-release": "semantic-release"
   },
@@ -64,26 +68,31 @@
     "@types/jest": "^30.0.0",
     "@types/node": "^22.20.2",
     "@typescript-eslint/parser": "^8.70.0",
+    "@zone-eu/mailsplit": "^5.4.33",
     "conventional-changelog-conventionalcommits": "^9.3.1",
     "cross-env": "^10.1.0",
     "eslint": "^10.10.0",
     "eslint-plugin-n8n-nodes-base": "^2.0.0",
     "globals": "^17.12.0",
+    "he": "^1.2.0",
+    "imapflow": "^2.15.2",
     "jest": "^30.5.2",
+    "libmime": "^5.6.5",
     "n8n-workflow": "2.28.0",
+    "nodemailer": "^10.6.11",
     "prettier": "^3.9.6",
     "semantic-release": "^25.0.9",
     "ts-jest": "^29.4.15",
     "typescript": "~5.9.3"
   },
+  "shippedLibraries": [
+    "@zone-eu/mailsplit",
+    "he",
+    "imapflow",
+    "libmime",
+    "nodemailer"
+  ],
   "peerDependencies": {
     "n8n-workflow": ">=1.95.0 <3"
-  },
-  "dependencies": {
-    "@zone-eu/mailsplit": "^5.4.33",
-    "he": "^1.2.0",
-    "imapflow": "^2.2.1",
-    "libmime": "^5.6.5",
-    "nodemailer": "^10.2.1"
   }
 }

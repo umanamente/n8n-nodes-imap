@@ -69,11 +69,13 @@ npx jest --selectProjects WithImapflowMock
 
 | Command | Description |
 |---------|-------------|
-| `npm run build` | Build TypeScript to JavaScript |
-| `npm run dev` | Watch mode for development |
+| `npm run build` | Compile TypeScript and put the node and its libraries into `dist` |
+| `npm run dev` | Build, then update `dist` on every change |
 | `npm run run-dev` | Run n8n with this node in development |
 | `npm run test` | Run all tests |
 | `npm run test:coverage` | Run tests with coverage report |
+| `npm run test:package` | Run the real IMAP server tests against the built `dist` |
+| `npm run audit:shipped-libraries` | Check the libraries in `dist` for security advisories |
 | `npm run lint` | Check code style |
 | `npm run format` | Format code with Prettier |
 

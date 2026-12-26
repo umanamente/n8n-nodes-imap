@@ -34,18 +34,24 @@ jobs:
         run: npm ci
       - name: Verify registry signatures and provenance attestations
         run: npm audit signatures
-      - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=low
       - name: Audit full dependency tree (informational)
         continue-on-error: true
         run: npm audit --audit-level=low
       - name: Verify build and package
         run: npm run prepublishOnly
+      # The libraries ship inside dist, so "npm audit --omit=dev" does not see them.
+      - name: Audit shipped libraries
+        run: npm run audit:shipped-libraries
       - name: Run Jest tests with coverage (including GreenMail and Dovecot)
         env:
           SKIP_GREENMAIL_TESTS: 'false'
           SKIP_DOVECOT_TESTS: 'false'
         run: npm run test:coverage
+      - name: Run the real IMAP server tests against the built package
+        env:
+          SKIP_GREENMAIL_TESTS: 'false'
+          SKIP_DOVECOT_TESTS: 'false'
+        run: npm run test:package
       # workflow_run uses the handler from the default branch. Keep this compatibility
       # artifact while the validated handler in this change is not yet live there.
       - name: Save PR number for coverage handoff
@@ -55,6 +61,11 @@ jobs:
         run: |
           mkdir package-artifact
           npm pack --pack-destination package-artifact
+      - name: Verify that the shipped libraries are identical to npm
+        run: npm run verify:shipped-libraries -- package-artifact/*.tgz
+      # 3.0.1 and 3.1.0 are the last releases that installed libraries next to the package.
+      - name: Verify that a running n8n can update to this package
+        run: npm run verify:in-place-update -- package-artifact/*.tgz 3.0.1@2026-09-14 3.0.1 3.1.0 latest
       - name: Upload coverage reports
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:

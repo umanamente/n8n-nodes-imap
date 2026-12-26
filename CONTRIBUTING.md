@@ -316,6 +316,7 @@ Every operation declares an `action`, a `description` and an `effect` (`read`, `
 - Version bumps in `package.json`
 - Updates to `CHANGELOG.md`
 - Manual version tags
+- Entries in `dependencies` of `package.json`. Libraries ship inside the package, so add a library to `devDependencies` and `shippedLibraries`. See [Packaging and updates](docs/maintainers/packaging.md).
 
 > **Note:** Do not update versions or `CHANGELOG.md` manually. Stable releases from `master` are handled by [semantic-release](https://semantic-release.gitbook.io/semantic-release/) based on conventional commits, while `beta` publishes a new beta package on every successful `beta` commit regardless of commit type.
 

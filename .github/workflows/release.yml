@@ -43,11 +43,14 @@ jobs:
         run: npm ci
       - name: Verify the integrity of provenance attestations and registry signatures for installed dependencies
         run: npm audit signatures
-      - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=low
       - name: Audit full dependency tree (informational)
         continue-on-error: true
         run: npm audit --audit-level=low
+      # The libraries ship inside dist, so "npm audit --omit=dev" does not see them.
+      - name: Build and audit shipped libraries
+        run: |
+          npm run build
+          npm run audit:shipped-libraries
       - name: Release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -80,13 +83,14 @@ jobs:
         run: npm ci
       - name: Verify the integrity of provenance attestations and registry signatures for installed dependencies
         run: npm audit signatures
-      - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=low
       - name: Audit full dependency tree (informational)
         continue-on-error: true
         run: npm audit --audit-level=low
       - name: Build and test
         run: npm run prepublishOnly
+      # The libraries ship inside dist, so "npm audit --omit=dev" does not see them.
+      - name: Audit shipped libraries
+        run: npm run audit:shipped-libraries
       - name: Run Jest tests with coverage (including GreenMail and Dovecot)
         env:
           SKIP_GREENMAIL_TESTS: 'false'

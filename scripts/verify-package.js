@@ -97,6 +97,17 @@ async function main() {
     ensureFileExists(credPath, 'n8n credential');
   }
 
+  // The libraries the node uses ship inside dist. A library that n8n would have to
+  // install next to the package breaks updates of a running n8n.
+  // See docs/maintainers/packaging.md.
+  const runtimeDependencies = Object.keys(pkg.dependencies || {});
+  if (runtimeDependencies.length > 0) {
+    throw new Error(
+      `package.json "dependencies" must stay empty, move these to "devDependencies" and "shippedLibraries": ${runtimeDependencies.join(', ')}`,
+    );
+  }
+  ensureFileExists('dist/shipped-libraries.json', 'list of shipped libraries');
+
   // Validate exports if present
   const exportPaths = [];
   if (pkg.exports) {
