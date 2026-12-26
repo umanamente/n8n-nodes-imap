@@ -1,3 +1,16 @@
+## [3.2.0](https://github.com/umanamente/n8n-nodes-imap/compare/v3.1.0...v3.2.0) (2026-12-26)
+
+### Features
+
+* **agents:** let AI agents use the node as a tool ([f203f3c](https://github.com/umanamente/n8n-nodes-imap/commit/f203f3c2d84579fd996323a451be15768dc58dd6))
+
+### Bug Fixes
+
+* **agents:** treat an empty search filter as no filter ([6d717a8](https://github.com/umanamente/n8n-nodes-imap/commit/6d717a89e96f0c8b7d0f9c99acb5e54db58d4e76))
+* **debug:** report errors of a node in debug mode ([9655b22](https://github.com/umanamente/n8n-nodes-imap/commit/9655b22279792d0e95391e3325ec837b903a2a1e))
+* **deps:** replace mailparser to resolve domutils security advisories ([d78d025](https://github.com/umanamente/n8n-nodes-imap/commit/d78d025d164820344ba6148a3d0e9df69f67f38d))
+* **package:** ship libraries with the node so a running n8n can update it ([16b7314](https://github.com/umanamente/n8n-nodes-imap/commit/16b7314f6941332291e34dd8861ec3af4cc103ff))
+
 ## [3.1.0](https://github.com/umanamente/n8n-nodes-imap/compare/v3.0.6...v3.1.0) (2026-12-19)
 
 ### Features
