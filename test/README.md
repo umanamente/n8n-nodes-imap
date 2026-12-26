@@ -21,6 +21,8 @@ npm run test:coverage
 
 The shared scenarios cover EML download, Append Email, binary fidelity for 8-bit messages and large MIME attachments, original and fallback INTERNALDATE, standard flags, keywords and flag overrides, cross-account transfers, Copy, Move, Set Flags and invalid inputs or missing mailboxes. Both pinned servers support custom keywords and UIDPLUS, so those assertions apply to both. Server-managed flags such as `\Recent` may vary. The tests assert the presence or absence of the user-selectable flags independently.
 
+`SharedImap/AgentSafety.ts` runs on both servers too. It plays an AI model that follows a hostile message and checks that the limits set in the node hold: ranges and oversized lists in **Email UID** are refused, changes touch exactly the listed messages, missing messages are reported, hidden text doesn't reach the result and nodes of version 1 keep their behaviour. See [Compatibility and AI agent safety](../docs/maintainers/compatibility.md).
+
 ```bash
 # One server at a time
 npm test -- --selectProjects WithGreenmail

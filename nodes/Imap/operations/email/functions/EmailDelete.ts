@@ -3,27 +3,26 @@ import { IExecuteFunctions, INodeExecutionData, Logger as N8nLogger } from 'n8n-
 import { IResourceOperationDef } from '../../../utils/CommonDefinitions';
 import { getMailboxPathFromNodeParameter, parameterSelectMailbox } from '../../../utils/SearchFieldParameters';
 import { ImapFlowErrorCatcher, NodeImapError } from '../../../utils/ImapUtils';
+import { describeSelection, emailUidSelectionParameters, selectEmails } from '../../../utils/EmailUidSelection';
 
 export const deleteEmailOperation: IResourceOperationDef = {
   operation: {
     name: 'Delete',
     value: 'deleteEmail',
+    action: 'Delete an email',
     description: 'Permanently delete one or more emails from a mailbox',
   },
+  effect: 'destructive',
   parameters: [
     {
       ...parameterSelectMailbox,
       description: 'Select the mailbox containing the email to delete',
     },
-    {
-      displayName: 'Email UID',
-      name: 'emailUid',
-      type: 'string',
-      default: '',
+    ...emailUidSelectionParameters({
       description: 'UID of the email to delete',
       hint: 'You can use a comma separated list of UIDs to delete multiple emails at once',
       required: true,
-    },
+    }),
   ],
   async executeImapAction(
     context: IExecuteFunctions,
@@ -34,14 +33,15 @@ export const deleteEmailOperation: IResourceOperationDef = {
     const returnData: INodeExecutionData[] = [];
 
     const mailboxPath = getMailboxPathFromNodeParameter(context, itemIndex);
-    const emailUid = context.getNodeParameter('emailUid', itemIndex) as string;
-
-    logger.info(`Deleting email "${emailUid}" from "${mailboxPath}"`);
 
     await client.mailboxOpen(mailboxPath, { readOnly: false });
 
+    const selection = await selectEmails(context, client, itemIndex, mailboxPath);
+
+    logger.info(`Deleting email "${describeSelection(selection)}" from "${mailboxPath}"`);
+
     ImapFlowErrorCatcher.getInstance(client).startErrorCatching();
-    const isDeleted = await client.messageDelete(emailUid, {
+    const isDeleted = await client.messageDelete(selection.range, {
       uid: true,
     });
 
@@ -52,8 +52,9 @@ export const deleteEmailOperation: IResourceOperationDef = {
 
     returnData.push({
       json: {
-        uid: emailUid,
+        uid: selection.input as string,
         deleted: true,
+        ...selection.report,
       },
     });
 

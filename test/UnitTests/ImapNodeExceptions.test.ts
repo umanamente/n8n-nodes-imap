@@ -5,7 +5,7 @@
  * using mocked dependencies.
  */
 
-import { ICredentialTestFunctions, ICredentialsDecrypted, IExecuteFunctions, NodeOperationError } from 'n8n-workflow';
+import { ICredentialTestFunctions, ICredentialsDecrypted, IExecuteFunctions, INode, NodeOperationError } from 'n8n-workflow';
 import { executeWithHandler, Imap } from '../../nodes/Imap/Imap.node';
 import { createNodeParametersCheckerMock } from '../TestUtils/N8nMocks';
 import { DEFAULT_STARTTLS_USAGE, ImapCredentialsData } from '../../credentials/ImapCredentials.credentials';
@@ -291,7 +291,8 @@ describe('Imap Node - exceptions handling', () => {
         executeImapAction: async () => {
           return null;
         },
-        operation: { name: 'Test Null', value: 'testNull' },
+        operation: { name: 'Test Null', value: 'testNull', action: 'Test Null', description: 'Test Null' },
+        effect: 'read',
         parameters: [],
       };
 
@@ -312,7 +313,8 @@ describe('Imap Node - exceptions handling', () => {
       }));
       const mockHandler: IResourceOperationDef = {
         executeImapAction: async () => null,
-        operation: { name: 'Test', value: 'test' },
+        operation: { name: 'Test', value: 'test', action: 'Test', description: 'Test' },
+        effect: 'read',
         parameters: [],
       };
 
@@ -341,7 +343,8 @@ describe('Imap Node - exceptions handling', () => {
       mockImapClient.logout.mockRejectedValue(logoutError);
       const mockHandler: IResourceOperationDef = {
         executeImapAction: jest.fn().mockResolvedValue(null),
-        operation: { name: 'Test', value: 'test' },
+        operation: { name: 'Test', value: 'test', action: 'Test', description: 'Test' },
+        effect: 'read',
         parameters: [],
       };
 
@@ -361,7 +364,8 @@ describe('Imap Node - exceptions handling', () => {
         executeImapAction: async () => {
           throw new Error('Operation failed');
         },
-        operation: { name: 'Test', value: 'test' },
+        operation: { name: 'Test', value: 'test', action: 'Test', description: 'Test' },
+        effect: 'read',
         parameters: [],
       };
 
@@ -388,7 +392,8 @@ describe('Imap Node - exceptions handling', () => {
         executeImapAction: async () => {
           throw Error();
         },
-        operation: { name: 'Test Null', value: 'testNull' },
+        operation: { name: 'Test Null', value: 'testNull', action: 'Test Null', description: 'Test Null' },
+        effect: 'read',
         parameters: [],
       };
 
@@ -415,7 +420,8 @@ describe('Imap Node - exceptions handling', () => {
           executeImapAction: async () => {
             throw new Error('Simulated operation failure for continue on fail test');
           },
-          operation: { name: 'Test Error', value: 'testError' },
+          operation: { name: 'Test Error', value: 'testError', action: 'Test Error', description: 'Test Error' },
+          effect: 'read',
           parameters: [],
         };
 
@@ -448,7 +454,8 @@ describe('Imap Node - exceptions handling', () => {
           executeImapAction: async () => {
             throw new Error('Simulated operation failure for continue on fail disabled test');
           },
-          operation: { name: 'Test Error', value: 'testError' },
+          operation: { name: 'Test Error', value: 'testError', action: 'Test Error', description: 'Test Error' },
+          effect: 'read',
           parameters: [],
         };
         // Act & Assert
@@ -461,36 +468,41 @@ describe('Imap Node - exceptions handling', () => {
 
     describe('debug mode exception handling', () => {
 
-      it('should not throw error if debug mode is enabled and operation fails', async () => {
-        // Create a mock parameters checker for testing
-        const paramValues = {
-          authentication: 'imapThisNode',
-          resource: 'mailbox',
-          operation: 'loadMailboxList',
-          includeStatusFields: [],
-          debug: true,
-        };
-
-        // mock debug mode enabled
+      const executeFailingOperation = async (node: Partial<INode> = {}) => {
         jest.spyOn(ImapNodeDebugUtils, 'ImapNodeDebugUtilsEnabled').mockReturnValue(true);
-
-        const context = createNodeParametersCheckerMock(imap.description.properties, paramValues);
+        const context = createNodeParametersCheckerMock(
+          imap.description.properties,
+          { authentication: 'imapThisNode', resource: 'mailbox', operation: 'loadMailboxList', includeStatusFields: [] },
+          false,
+          node,
+        );
         context.getCredentials = jest.fn().mockResolvedValue(defaultCredentials);
-        context.getInputData = jest.fn().mockReturnValue([1]);
-        context.getNode = jest.fn().mockReturnValue({ name: 'Imap Test Node' });
+        context.getInputData = jest.fn().mockReturnValue([{ json: {} }]);
+        return await imap.execute.call(context as IExecuteFunctions).then(
+          () => { throw new Error('The node did not fail'); },
+          (error) => error,
+        );
+      };
 
-        // mock operation failure
-        mockImapClient.list.mockImplementation(() => {
-          throw new Error('Operation failed in debug mode');
-        });
+      it.each(['n8n-nodes-imap.imap', 'n8n-nodes-imap.imapTool'])('should throw the error of an operation with the log attached (%s)', async (type) => {
+        mockImapClient.list.mockRejectedValue(new Error('Operation failed in debug mode'));
 
-        // Act 
-        const resultData = await imap.execute.call(context as IExecuteFunctions);
-        // Assert
-        expect(resultData.length).toBeGreaterThanOrEqual(2);
-        expect(resultData[0]).toHaveLength(0);
-        expect(resultData[1][0]).toHaveProperty('json.error');
+        const error = await executeFailingOperation({ type });
 
+        expect(error).toBeInstanceOf(NodeOperationError);
+        expect(error.message).toBe('Operation failed in debug mode');
+        const log = error.context.data.split('\n');
+        expect(log[0]).toMatch(/^\[.+Z\] \[node\] \[INFO\] Executing operation "loadMailboxList" for resource "mailbox"$/);
+        expect(log[log.length - 1]).toMatch(/\[node\] \[ERROR\] Node execution failed: Operation failed in debug mode$/);
+      });
+
+      it('should throw a connection error with the log attached', async () => {
+        mockImapClient.connect.mockRejectedValue(new Error('Unexpected close'));
+
+        const error = await executeFailingOperation();
+
+        expect(error.message).toBe('Unexpected close');
+        expect(error.context.data).toContain('[node] [ERROR] Connection failed: Unexpected close');
       });
 
     }); // end debug mode exception handling

@@ -40,7 +40,8 @@ function createContext(continueOnFail = false, itemCount = 1) {
 
 function createHandler(executeImapAction: IResourceOperationDef['executeImapAction']): IResourceOperationDef {
   return {
-    operation: { name: 'Test', value: 'test' },
+    operation: { name: 'Test', value: 'test', action: 'Test', description: 'Test' },
+    effect: 'read',
     parameters: [],
     executeImapAction,
   };

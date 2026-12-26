@@ -151,6 +151,52 @@ describe('EmailSearchParameters', () => {
         expect(result.before).toEqual(new Date(beforeDate));
       });
 
+      describe('values that are not dates', () => {
+        const contextWithDates = (typeVersion: number | undefined, dates: Record<string, unknown>) =>
+          ({
+            getNode: () => ({ name: 'Imap Test Node', typeVersion }),
+            getNodeParameter: (paramName: string) => (paramName === 'emailDateRange' ? dates : {}),
+          }) as unknown as IExecuteFunctions;
+
+        it.each([undefined, 1, 1.1])('do not include date objects, which expressions can produce, on a node of version %p', (typeVersion) => {
+          const since = new Date('2026-01-31T00:00:00Z');
+          const before = new Date('2026-02-28T09:30:00Z');
+          const result = getEmailSearchParametersFromNode(contextWithDates(typeVersion, { since, before }), ITEM_INDEX);
+          expect(result.since).toEqual(since);
+          expect(result.before).toEqual(before);
+        });
+
+        it('include a date object that holds no date, on a node of version 1.1', () => {
+          expect(() =>
+            getEmailSearchParametersFromNode(contextWithDates(1.1, { since: new Date('last week') }), ITEM_INDEX),
+          ).toThrow('Since "Invalid Date" is not a date. Use a date such as 2026-01-31 or 2026-01-31T09:30:00Z.');
+        });
+
+        it.each([undefined, 1])('are left to ImapFlow, which ignores them, on a node of version %p', (typeVersion) => {
+          const result = getEmailSearchParametersFromNode(contextWithDates(typeVersion, { since: 'last week' }), ITEM_INDEX);
+          expect(result.since).toBeInstanceOf(Date);
+          expect(Number.isNaN((result.since as Date).getTime())).toBe(true);
+        });
+
+        it.each([
+          ['since', 'Since'],
+          ['before', 'Before'],
+        ])('are rejected in "%s" on a node of version 1.1', (field, label) => {
+          expect(() =>
+            getEmailSearchParametersFromNode(contextWithDates(1.1, { [field]: 'last week' }), ITEM_INDEX),
+          ).toThrow(`${label} "last week" is not a date. Use a date such as 2026-01-31 or 2026-01-31T09:30:00Z.`);
+        });
+
+        it('do not affect valid dates on a node of version 1.1', () => {
+          const result = getEmailSearchParametersFromNode(
+            contextWithDates(1.1, { since: '2026-01-31', before: '2026-02-28T09:30:00Z' }),
+            ITEM_INDEX,
+          );
+          expect(result.since).toEqual(new Date('2026-01-31'));
+          expect(result.before).toEqual(new Date('2026-02-28T09:30:00Z'));
+        });
+      });
+
       it('should ignore empty string date values', () => {
         // Arrange
         mockContext.getNodeParameter.mockImplementation((paramName: string) => {
@@ -677,22 +723,34 @@ describe('EmailSearchParameters', () => {
         expect(result.subject).toBeUndefined();
       });
 
-      it('should handle empty string values in filters', () => {
-        // Arrange
-        mockContext.getNodeParameter.mockImplementation((paramName: string) => {
-          if (paramName === 'emailSearchFilters') {
-            return { from: '', to: '' };
+      describe('text filters without text', () => {
+        const filterNames = ['bcc', 'cc', 'from', 'subject', 'text', 'to', 'uid'];
+        const contextWithFilters = (typeVersion: number | undefined, filters: Record<string, unknown>) =>
+          ({
+            getNode: () => ({ name: 'Imap Test Node', typeVersion }),
+            getNodeParameter: (paramName: string) => (paramName === 'emailSearchFilters' ? filters : {}),
+          }) as unknown as IExecuteFunctions;
+
+        it.each(filterNames)('are left out of the search on a node of version 1.1: "%s"', (name) => {
+          for (const empty of ['', '  ', null, undefined]) {
+            const result = getEmailSearchParametersFromNode(contextWithFilters(1.1, { [name]: empty }), ITEM_INDEX);
+            // ImapFlow sends SEARCH ALL for an object without keys
+            expect(Object.keys(result)).toEqual([]);
           }
-          return {};
         });
 
-        // Act
-        const result = getEmailSearchParametersFromNode(mockContext, ITEM_INDEX);
+        it('do not affect the other filters on a node of version 1.1', () => {
+          const result = getEmailSearchParametersFromNode(
+            contextWithFilters(1.1, { from: 'anna', subject: '', text: ' ' }),
+            ITEM_INDEX,
+          );
+          expect(result).toEqual({ from: 'anna' });
+        });
 
-        // Assert
-        // Empty strings should still be set (IMAP flow handles them)
-        expect(result.from).toBe('');
-        expect(result.to).toBe('');
+        it.each([undefined, 1])('are left to ImapFlow on a node of version %p', (typeVersion) => {
+          const result = getEmailSearchParametersFromNode(contextWithFilters(typeVersion, { from: '', to: '' }), ITEM_INDEX);
+          expect(result).toEqual({ from: '', to: '' });
+        });
       });
     });
 

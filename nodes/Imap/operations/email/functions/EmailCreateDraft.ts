@@ -13,7 +13,10 @@ export const createDraftOperation: IResourceOperationDef = {
   operation: {
     name: 'Create Draft',
     value: 'createDraft',
+    action: 'Create a draft',
+    description: 'Save a new draft email to a mailbox without sending it',
   },
+  effect: 'write',
   parameters: [
     {
       ...parameterSelectMailbox,

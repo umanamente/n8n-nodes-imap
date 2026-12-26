@@ -166,8 +166,10 @@ export const appendEmailOperation: IResourceOperationDef = {
 	operation: {
 		name: 'Append Email',
 		value: 'appendEmail',
+		action: 'Append an email',
 		description: 'Store an existing EML file or RFC822 message in a mailbox without sending it',
 	},
+	effect: 'write',
 	parameters: [
 		{
 			...parameterSelectMailbox,

@@ -4,6 +4,7 @@ import { IResourceOperationDef } from "../../../utils/CommonDefinitions";
 import { getMailboxPathFromNodeParameter, parameterSelectMailbox } from '../../../utils/SearchFieldParameters';
 import { ImapFlowErrorCatcher, NodeImapError } from "../../../utils/ImapUtils";
 import { cloneImapResultForJson } from '../../../utils/ImapSerialization';
+import { describeSelection, emailUidSelectionParameters, selectEmails } from '../../../utils/EmailUidSelection';
 
 
 
@@ -14,7 +15,10 @@ export const moveEmailOperation: IResourceOperationDef = {
   operation: {
     name: 'Move',
     value: 'moveEmail',
+    action: 'Move an email',
+    description: 'Move one or more emails to another mailbox',
   },
+  effect: 'write',
   parameters: [
     {
       ...parameterSelectMailbox,
@@ -22,14 +26,10 @@ export const moveEmailOperation: IResourceOperationDef = {
       description: 'Select the source mailbox',
       name: PARAM_NAME_SOURCE_MAILBOX,
     },
-    {
-      displayName: 'Email UID',
-      name: 'emailUid',
-      type: 'string',
-      default: '',
+    ...emailUidSelectionParameters({
       description: 'UID of the email to move',
       hint: 'You can use comma separated list of UIDs to move multiple emails at once',
-    },
+    }),
     {
       ...parameterSelectMailbox,
       displayName: 'Destination Mailbox',
@@ -43,15 +43,15 @@ export const moveEmailOperation: IResourceOperationDef = {
     const sourceMailboxPath = getMailboxPathFromNodeParameter(context, itemIndex, PARAM_NAME_SOURCE_MAILBOX);
     const destinationMailboxPath = getMailboxPathFromNodeParameter(context, itemIndex, PARAM_NAME_DESTINATION_MAILBOX);
 
-    const emailUid = context.getNodeParameter('emailUid', itemIndex) as string;
-
-    logger.info(`Moving email "${emailUid}" from "${sourceMailboxPath}" to "${destinationMailboxPath}"`);
-
     await client.mailboxOpen(sourceMailboxPath, { readOnly: false });
+
+    const selection = await selectEmails(context, client, itemIndex, sourceMailboxPath);
+
+    logger.info(`Moving email "${describeSelection(selection)}" from "${sourceMailboxPath}" to "${destinationMailboxPath}"`);
 
     ImapFlowErrorCatcher.getInstance(client).startErrorCatching();
 
-    const resp = await client.messageMove(emailUid, destinationMailboxPath, {
+    const resp = await client.messageMove(selection.range, destinationMailboxPath, {
       uid: true,
     });
 
@@ -64,7 +64,7 @@ export const moveEmailOperation: IResourceOperationDef = {
       );
     }
 
-    var item_json = cloneImapResultForJson(resp);
+    var item_json = { ...cloneImapResultForJson(resp), ...selection.report };
 
     returnData.push({
       json: item_json,
